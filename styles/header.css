@@ -3,5 +3,5 @@
 .watsen-header .watsen-brand > span{font-family:"Cormorant Garamond",Baskerville,"Times New Roman",serif;font-weight:500;font-size:26px;letter-spacing:.23em;color:#07382d;line-height:1;white-space:nowrap}@media(max-width:680px){.watsen-header .watsen-brand > span{font-size:22px;letter-spacing:.20em}}
 /* Rounded action links without underline */
 :is(a.text-link,a.view-all,a.text-arrow){display:inline-flex;align-items:center;border:0;border-radius:9px;padding:10px 14px;text-decoration:none;transition:color .18s ease,background-color .18s ease,box-shadow .18s ease}
-:is(a.text-link,a.view-all,a.text-arrow):hover,:is(a.text-link,a.view-all,a.text-arrow):focus-visible{color:#07382d;background:transparent;box-shadow:0 3px 10px #07382d45;border:0;text-decoration:none}
+:is(a.text-link,a.view-all,a.text-arrow):hover,:is(a.text-link,a.view-all,a.text-arrow):focus-visible{color:#f7f4ee;background:#07382d;box-shadow:0 4px 10px #07382d66;border:0;text-decoration:none}
 @media(prefers-reduced-motion:reduce){:is(a.text-link,a.view-all,a.text-arrow){transition:none}}
