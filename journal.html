@@ -28,7 +28,8 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
 .journal-copy time{margin-bottom:10px}
 @media(max-width:680px){.journal-gallery{grid-template-columns:1fr 1fr;gap:8px}.journal-gallery .gallery-portrait{grid-column:1;grid-row:1 / span 2;aspect-ratio:3/4}.journal-gallery .gallery-top-left{grid-column:2;grid-row:1;aspect-ratio:4/3}.journal-gallery .gallery-top-right{grid-column:2;grid-row:2;aspect-ratio:4/3}.journal-gallery .gallery-bottom{grid-column:1 / span 2;grid-row:3;aspect-ratio:4/3}.journal-entry{grid-template-columns:1fr;gap:8px;padding:20px 0}}
 </style><style id="journal-journey-layout">
-.journal-journeys{padding-top:12px}
+.journal-journeys{padding-top:52px}
+.journey-row:first-child{border-top:0}
 .journey-list{display:flex;flex-direction:column}
 .journey-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,64px);align-items:center;padding:34px 0;border-bottom:1px solid #ded9cf}
 .journey-row:first-child{border-top:1px solid #ded9cf}
@@ -42,6 +43,7 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
 @media(max-width:680px){.journey-row{grid-template-columns:1fr;gap:16px;padding:22px 0}.journey-row>img{grid-column:1;grid-row:1;aspect-ratio:4/3}.journey-row>.journey-copy{grid-column:1;grid-row:2;max-width:none}.journey-copy h2{font-size:23px}.journey-number{font-size:9px;margin-bottom:8px}.journey-copy>p:last-child{font-size:13px;line-height:1.65}}
 </style><style id="journal-signature-style">
 .journal-intro{grid-template-columns:minmax(0,1.2fr) minmax(190px,.8fr);gap:clamp(30px,5vw,64px);align-items:end}
+.journal-intro{border-bottom:0;padding-bottom:24px}
 .journal-intro-copy{max-width:660px}
 .journal-intro .journal-quote{position:relative;margin-top:20px;max-width:650px;font-family:"DM Sans",Arial,sans-serif;font-size:clamp(15px,1.5vw,17px);line-height:1.8;font-style:normal;color:#5f5c52}
 .journal-signature{display:flex;align-items:center;justify-content:flex-end;gap:12px;align-self:end;width:auto;padding:0 8px 8px 0;color:#07382d}
