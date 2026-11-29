@@ -10,3 +10,6 @@
 :is(a.invite,a.button,button.send,button.button,input[type="submit"]){border-radius:9px;transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;text-decoration:none}
 :is(a.invite,a.button,button.send,button.button,input[type="submit"]):hover,:is(a.invite,a.button,button.send,button.button,input[type="submit"]):focus-visible{background:#07382d;color:#f7f4ee;box-shadow:0 4px 10px #07382d66;text-decoration:none}
 @media(prefers-reduced-motion:reduce){:is(a.invite,a.button,button.send,button.button,input[type="submit"]){transition:none}}
+
+/* Shared image ratio standard for pages using the global header stylesheet */
+main img:not(.watsen-mark){width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
