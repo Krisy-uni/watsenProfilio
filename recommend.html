@@ -10,12 +10,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/site.css">
   <style>
-    .leave-layout{display:grid;grid-template-columns:.82fr 1.18fr;gap:clamp(54px,9vw,130px);align-items:start;padding:54px 0 76px}
+    .leave-layout{display:grid;grid-template-columns:.82fr 1.18fr;gap:clamp(54px,9vw,130px);align-items:start;padding:54px 0 76px;min-height:520px}
     .leave-intro{max-width:390px}.leave-intro h1{margin:0;font:400 clamp(42px,4.5vw,58px)/1.12 var(--serif);letter-spacing:-1.6px}
     .leave-intro p:not(.eyebrow){margin:24px 0 0;color:#56564d;font-size:16px;line-height:1.9}
     .leave-note{margin-top:38px!important;color:var(--muted)!important;font-size:12px!important;line-height:1.8!important}
-    .photo-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:auto;margin:25px 0;overflow:visible}
-    .photo-strip img{width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:3px}
+    .photo-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:104px;margin:25px 0;overflow:hidden}
+    .endorsement-paper .photo-strip img{width:100%;height:104px;aspect-ratio:auto;object-fit:cover;border-radius:3px}
     .leave-form{max-width:620px;padding-top:4px}
     .field{margin:0 0 27px}
     .field label,.field>span{display:block;margin-bottom:10px;color:#56564d;font-size:13px}
@@ -29,10 +29,22 @@
     .send{display:inline-flex;align-items:center;justify-content:center;gap:18px;margin-top:2px;padding:15px 22px;border:1px solid var(--forest);border-radius:2px;background:var(--forest);color:#fff;font:500 14px var(--sans);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.send:hover{background:#0b493b;border-color:#0b493b;transform:translateY(-1px)}.send:focus-visible{outline:2px solid var(--forest);outline-offset:4px}
     .send span{font-size:20px;line-height:1}
     .form-note{margin:20px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
-    @media(max-width:760px){.leave-layout{grid-template-columns:1fr;gap:36px;padding:42px 0 60px}.leave-intro{max-width:560px}.photo-strip{height:auto;gap:5px}.leave-form{padding:0}}
+    @media(max-width:760px){.leave-layout{grid-template-columns:1fr;gap:36px;padding:42px 0 60px;min-height:0}.leave-intro{max-width:560px}.photo-strip{height:82px;gap:5px}.endorsement-paper .photo-strip img{height:82px}.leave-form{padding:0}}
   </style>
-<link rel="icon" type="image/svg+xml" href="assets/watsen-logo.svg"><style>.brand,.wordmark,.footer-brand,.footer-wordmark{display:inline-flex;align-items:center;gap:10px;font-family:"DM Sans",Arial,sans-serif;font-size:17px;font-weight:500;letter-spacing:.18em;white-space:nowrap}.watsen-mark{display:block;width:48px;height:36px;object-fit:contain;flex-shrink:0}.footer-brand .watsen-mark,.footer-wordmark .watsen-mark{filter:brightness(0) invert(1)}@media(max-width:680px){.brand,.wordmark{font-size:15px}.watsen-mark{width:40px;height:30px}}</style><link rel="stylesheet" href="styles/header.css"><style id="watsen-soft-corners">.send,.invite,.button,button:not(.watsen-nav button),input[type="submit"],input[type="button"]{border-radius:9px}.role{border-radius:6px}.field input:not([type="checkbox"]):not([type="radio"]),.field textarea,.field select{ /* retain existing underline-only form styling */ }</style></head>
-<body>
+<link rel="icon" type="image/svg+xml" href="assets/watsen-logo.svg"><style>.brand,.wordmark,.footer-brand,.footer-wordmark{display:inline-flex;align-items:center;gap:10px;font-family:"DM Sans",Arial,sans-serif;font-size:17px;font-weight:500;letter-spacing:.18em;white-space:nowrap}.watsen-mark{display:block;width:48px;height:36px;object-fit:contain;flex-shrink:0}.footer-brand .watsen-mark,.footer-wordmark .watsen-mark{filter:brightness(0) invert(1)}@media(max-width:680px){.brand,.wordmark{font-size:15px}.watsen-mark{width:40px;height:30px}}</style><link rel="stylesheet" href="styles/header.css"><style id="watsen-soft-corners">.send,.invite,.button,button:not(.watsen-nav button),input[type="submit"],input[type="button"]{border-radius:9px}.role{border-radius:6px}.field input:not([type="checkbox"]):not([type="radio"]),.field textarea,.field select{ /* retain existing underline-only form styling */ }</style><style id="endorsement-page-matching-frame">
+body{background:#e8e5dd}
+.endorsement-paper{max-width:1146px;margin:0 auto;background:#f7f4ee;min-height:100vh}
+.endorsement-paper .watsen-header,.endorsement-paper main>.shell,.endorsement-paper .footer-inner{width:min(calc(100% - 96px),1050px);margin-left:auto;margin-right:auto}
+.endorsement-paper .watsen-header .watsen-mark{width:72px;height:54px}
+.endorsement-paper .watsen-header .watsen-brand{font-size:19px}
+.endorsement-paper .watsen-header .watsen-nav{background:transparent;padding:0;gap:clamp(12px,1.8vw,26px);border-radius:0}
+.endorsement-paper .watsen-header .watsen-nav a{display:block;padding:9px 10px;color:#55764b;border-radius:9px;white-space:nowrap;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.endorsement-paper .watsen-header .watsen-nav a:hover,.endorsement-paper .watsen-header .watsen-nav a:focus-visible{background:#07382d;color:#f7f4ee;opacity:1;box-shadow:0 3px 8px #07382d26}
+.endorsement-paper .leave-layout{width:min(calc(100% - 96px),1050px);margin-left:auto;margin-right:auto}
+@media(max-width:900px){.endorsement-paper .watsen-header,.endorsement-paper main>.shell,.endorsement-paper .footer-inner,.endorsement-paper .leave-layout{width:min(calc(100% - 56px),1050px)}.endorsement-paper .watsen-header .watsen-nav{gap:8px}.endorsement-paper .watsen-header .watsen-nav a{padding:8px 7px}}
+@media(max-width:680px){.endorsement-paper .watsen-header,.endorsement-paper main>.shell,.endorsement-paper .footer-inner,.endorsement-paper .leave-layout{width:calc(100% - 40px)}.endorsement-paper .watsen-header .watsen-mark{width:54px;height:40px}.endorsement-paper .watsen-header .watsen-brand{font-size:16px}.endorsement-paper .watsen-header .watsen-nav{gap:10px}}
+</style></head>
+<body><div class="endorsement-paper">
   <header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen home"><img class="watsen-mark" src="assets/watsen-logo.svg" alt=""><span>WATSEN</span></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header>
   <main class="shell">
     <section class="leave-layout">
@@ -62,5 +74,5 @@
       <div class="footer-links"><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></div>
     </div>
   </footer>
-</body>
+</div></body>
 </html>
