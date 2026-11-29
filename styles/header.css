@@ -5,3 +5,8 @@
 :is(a.text-link,a.view-all,a.text-arrow){display:inline-flex;align-items:center;border:0;border-radius:9px;padding:10px 14px;text-decoration:none;transition:color .18s ease,background-color .18s ease,box-shadow .18s ease}
 :is(a.text-link,a.view-all,a.text-arrow):hover,:is(a.text-link,a.view-all,a.text-arrow):focus-visible{color:#f7f4ee;background:#07382d;box-shadow:0 4px 10px #07382d66;border:0;text-decoration:none}
 @media(prefers-reduced-motion:reduce){:is(a.text-link,a.view-all,a.text-arrow){transition:none}}
+
+/* Shared feedback for filled action buttons on every page */
+:is(a.invite,a.button,button.send,button.button,input[type="submit"]){border-radius:9px;transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;text-decoration:none}
+:is(a.invite,a.button,button.send,button.button,input[type="submit"]):hover,:is(a.invite,a.button,button.send,button.button,input[type="submit"]):focus-visible{background:#07382d;color:#f7f4ee;box-shadow:0 4px 10px #07382d66;text-decoration:none}
+@media(prefers-reduced-motion:reduce){:is(a.invite,a.button,button.send,button.button,input[type="submit"]){transition:none}}
