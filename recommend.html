@@ -14,8 +14,8 @@
     .leave-intro{max-width:390px}.leave-intro h1{margin:0;font:400 clamp(42px,4.5vw,58px)/1.12 var(--serif);letter-spacing:-1.6px}
     .leave-intro p:not(.eyebrow){margin:24px 0 0;color:#56564d;font-size:16px;line-height:1.9}
     .leave-note{margin-top:38px!important;color:var(--muted)!important;font-size:12px!important;line-height:1.8!important}
-    .photo-strip{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;height:92px;margin:0 0 38px;overflow:hidden}
-    .photo-strip img{width:100%;height:100%;object-fit:cover}
+    .photo-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:auto;margin:25px 0;overflow:visible}
+    .photo-strip img{width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:3px}
     .leave-form{max-width:620px;padding-top:4px}
     .field{margin:0 0 27px}
     .field label,.field>span{display:block;margin-bottom:10px;color:#56564d;font-size:13px}
@@ -29,7 +29,7 @@
     .send{display:inline-flex;align-items:center;justify-content:center;gap:18px;margin-top:2px;padding:15px 22px;border:1px solid var(--forest);border-radius:2px;background:var(--forest);color:#fff;font:500 14px var(--sans);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.send:hover{background:#0b493b;border-color:#0b493b;transform:translateY(-1px)}.send:focus-visible{outline:2px solid var(--forest);outline-offset:4px}
     .send span{font-size:20px;line-height:1}
     .form-note{margin:20px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
-    @media(max-width:760px){.leave-layout{grid-template-columns:1fr;gap:36px;padding:42px 0 60px}.leave-intro{max-width:560px}.photo-strip{height:72px;gap:5px;margin-bottom:30px}.leave-form{padding:0}}
+    @media(max-width:760px){.leave-layout{grid-template-columns:1fr;gap:36px;padding:42px 0 60px}.leave-intro{max-width:560px}.photo-strip{height:auto;gap:5px}.leave-form{padding:0}}
   </style>
 <link rel="icon" type="image/svg+xml" href="assets/watsen-logo.svg"><style>.brand,.wordmark,.footer-brand,.footer-wordmark{display:inline-flex;align-items:center;gap:10px;font-family:"DM Sans",Arial,sans-serif;font-size:17px;font-weight:500;letter-spacing:.18em;white-space:nowrap}.watsen-mark{display:block;width:48px;height:36px;object-fit:contain;flex-shrink:0}.footer-brand .watsen-mark,.footer-wordmark .watsen-mark{filter:brightness(0) invert(1)}@media(max-width:680px){.brand,.wordmark{font-size:15px}.watsen-mark{width:40px;height:30px}}</style><link rel="stylesheet" href="styles/header.css"><style id="watsen-soft-corners">.send,.invite,.button,button:not(.watsen-nav button),input[type="submit"],input[type="button"]{border-radius:9px}.role{border-radius:6px}.field input:not([type="checkbox"]):not([type="radio"]),.field textarea,.field select{ /* retain existing underline-only form styling */ }</style></head>
 <body>
@@ -51,9 +51,9 @@
       </form>
     </section>
     <div class="photo-strip" aria-label="Garden and plant photographs">
-      <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=900&q=80" alt="Hands working with soil and plants">
-      <img src="https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=700&q=80" alt="Close-up of green leaves">
-      <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=700&q=80" alt="Sunlight through trees">
+      <img src="https://costablancagardens.com/assets/asset-boutique-hotel-entrance.png" alt="Hands working with soil and plants">
+      <img src="https://media-assets.ad-italia.it/photos/62d913ccc299f0dcd33e7f22/1%3A1/w_1600%2Cc_limit/Simon%2520Watson_Gianpaolo%2520Sgura_0807.jpg" alt="Close-up of green leaves">
+      <img src="https://stoneandco.fr/cdn/shop/articles/Blog_plantes_mediterraneennes_dec42190-eac4-402e-a9d8-29096fc8d1e2.jpg?v=1742919207" alt="Sunlight through trees">
     </div>
   </main>
   <footer class="footer">
