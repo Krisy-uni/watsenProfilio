@@ -9,7 +9,7 @@ Phase 1 — public homepage UI prototype.
 - Responsive HTML and CSS
 - Warm minimal visual direction
 - Editorial layout with generous whitespace
-- Latest entries for work, plant notes and design concepts
+- Latest entries for work, plant notes and design ideas
 - Forest-green footer
 
 ## Preview locally
