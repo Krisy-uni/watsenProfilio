@@ -74,9 +74,9 @@ footer.footer.watsen-art-footer .garden-panel>img{
  .watsen-paper main .latest-grid .latest-item img.latest-image,
  .watsen-paper main .journey-row>img{
    display:block;aspect-ratio:auto;width:100%;height:auto;
-   max-height:min(51vw,250px);margin-inline:auto;
+   /* Cap portrait frames at the text column width, leaving landscapes at natural height. */
+   max-height:calc(100vw - 40px);margin-inline:auto;
  }
- .watsen-paper main .work-intro-image>img{max-height:min(41vw,210px)}
  .watsen-paper .project-story .photo-tile>img{
    aspect-ratio:auto;width:100%;height:auto;max-height:55vw;
  }
