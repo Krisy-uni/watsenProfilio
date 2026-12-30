@@ -2,9 +2,11 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const image=(id,t)=>'<img class="latest-image" loading="lazy" src="/image/'+esc(id)+'" alt="'+esc(t)+'">'
 function card(row,note=false){
  const {id,kind,title,body,featured,location,day}=row
- const img=image(JSON.parse(row.photos)[0],title)
+ const cover=JSON.parse(row.photos)[0]
+ const img=cover?image(cover,title):''
  const meta=esc([location,day].filter(Boolean).join(' · '))
  const hash='journey-'+id
+ if(note&&!img)return '<a style="display:block" class="journey-row journey-image-left" href="#'+hash+'"><div class="journey-copy"><p class="journey-number">'+meta+'</p><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><span class="open-note">Read More →</span></div></a>'
  if(note)return '<a class="journey-row journey-image-left" href="#'+hash+'">'+img+'<div class="journey-copy"><p class="journey-number">'+meta+'</p><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><span class="open-note">Read More →</span></div></a>'
  const href=kind==='journal'?'journal.html#'+hash:'story.html?id='+id
  const action={journal:'Read more',work:'View project',concepts:'View design'}[kind]
@@ -25,6 +27,7 @@ export function render(html,page,rows){
   }).replace("querySelectorAll('a.latest-item')","querySelectorAll('a.latest-item:not([data-date])')")
  }
  const note=page==='journal'
+ if(note)html=html.replace("notes[index].querySelector('img').cloneNode(true)","notes[index].querySelector('img')?.cloneNode(true) ?? document.createElement('div')").replace('</head>','<style>#note-image:has(>div){min-height:56px}</style></head>')
  const marker=note?'<div class="journey-list">':'<div class="latest-grid">'
  const templates=note?rows.map(r=>'<template id="journey-'+r.id+'-body"><p style="white-space:pre-wrap">'+esc(r.body)+'</p>'+JSON.parse(r.photos).slice(1).map(id=>image(id,r.title)).join('')+'</template>').join(''):''
  return html.replace(marker,()=>templates+marker+rows.map(r=>card(r,note)).join(''))

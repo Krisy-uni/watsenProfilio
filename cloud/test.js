@@ -25,11 +25,11 @@ test('reviews require consent and approval',async()=>{
  assert.deepEqual(await call(path),[])
 })
 for(const kind of ['work','journal','concepts'])test(kind+' draft, publish, preview, withdraw',async()=>{
- const row={kind,zh:'私密草稿',title:'Test<'+kind+'>',body:'Exact text',location:'Brisbane',day:'2026-12-30',photos:[crypto.randomUUID()],featured:true}
+ const row={kind,zh:'私密草稿',title:'Test<'+kind+'>',body:'Exact text',location:'Brisbane',day:'2026-12-30',photos:[],featured:true}
  const {id}=await call('/admin/save',row)
  const path='/'+kind+'.html'
  assert.ok(!(await page(path)).includes(id))
- assert.equal((await api(request('/image/'+row.photos[0]),e)).status,404)
+ assert.equal((await api(request('/admin/upload',{}),e)).status,503)
  await call('/admin/save',{...row,id,published:true})
  for(const target of [path,'/',...(kind==='journal'?[]:['/story.html?id='+id])]){
   const html=await page(target)

@@ -6,6 +6,7 @@ const kinds=['journal','work','concepts']
 const fields='id,kind,title,body,location,day,photos,featured'
 export async function api(req,e){
  const p=new URL(req.url).pathname,m=req.method
+ if(!e.PHOTOS&&(p.startsWith('/image/')||p.startsWith('/admin/image/')||p==='/admin/upload'))return json({error:'图片存储未启用'},503)
  const sql=(q,...v)=>v.length?e.DB.prepare(q).bind(...v):e.DB.prepare(q)
  if(m==='GET'){
   if(p==='/api/endorsements')return json((await sql("SELECT name,relationship,message FROM reviews WHERE state='approved' ORDER BY id DESC").all()).results)
@@ -68,9 +69,10 @@ export async function api(req,e){
  }
  if(p==='/admin/save'){
   const id=b.id||crypto.randomUUID()
+  if(!e.PHOTOS&&b.photos?.length)return bad()
   if(!uuid(id)||!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(uuid)||
     !/^\d{4}-\d\d-\d\d$/.test(b.day)||!['title','body','zh','location'].every(k=>typeof b[k]==='string'&&b[k].length<=30000))return bad()
-  if(b.published&&(!valid(b.title,200)||!valid(b.body,30000)||!b.photos.length))return json({error:'发布前需要英文标题、英文正文和照片'},400)
+  if(b.published&&(!valid(b.title,200)||!valid(b.body,30000)))return json({error:'发布前需要英文标题、英文正文'},400)
   await sql('INSERT OR REPLACE INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,?,?,?,?,?,?,?,?)',id,b.kind,b.zh,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,+!!b.published).run()
   return json({id})
  }

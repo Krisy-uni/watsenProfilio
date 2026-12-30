@@ -8,7 +8,7 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 <output role="status"></output><section></section>
 <form hidden onsubmit="return false">
 <label>栏目<select name="kind"><option value="journal">Journal · 笔记</option><option value="work">Work · 项目</option><option value="concepts">Designs · 设计</option></select></label>
-<label>照片 · 首张为封面<input type="file" multiple accept="image/*,.heic,.heif" id="upload"></label><small>保留原图，单张最多 20 MB。点缩略图可从文章移除。</small><div id="photos"></div>
+<small>图片存储未启用，可以直接发布文字。</small><div hidden><label>照片 · 首张为封面<input type="file" multiple accept="image/*,.heic,.heif" id="upload"></label><small>保留原图，单张最多 20 MB。点缩略图可从文章移除。</small><div id="photos"></div></div>
 <label>中文原稿<textarea name="zh" rows="5"></textarea></label>
 <button type="button" id="translate">翻译成英文</button> <small>仅发送中文正文给 Gemini。请勿填写客户隐私。</small>
 <label>英文标题<input name="title" maxlength="200"></label><label>英文正文<textarea name="body" rows="7"></textarea></label>
