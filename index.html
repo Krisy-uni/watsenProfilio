@@ -308,29 +308,19 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
         </a>
 
         <a class="latest-item" href="project.html">
-          <p class="latest-date">12 NOV 2026</p>
-          <h3>Garden Project</h3>
-          <p class="latest-description">Residential garden — The Gap.</p>
+          <p class="latest-date">12 NOV 2026 · Garden Project</p>
+          <h3>Residential Garden — The Gap</h3>
+          <p class="latest-description">This project was a chance to refresh an established residential garden while learning more about the plants and the conditions around them. I spent time observing the existing growth, looking at the soil and considering how different heights and textures could work together. Preparing the soil and thinking carefully about plant placement reminded me how much a garden depends on understanding each plant and its surroundings. I enjoyed taking the time to observe before making changes, and the process gave me new things to notice and carry into future work.</p>
           <span class="latest-action">View project <span aria-hidden="true">→</span></span>
-          <img
-            class="latest-image"
-            src="https://images.unsplash.com/photo-1763114562972-ce2f8984cf45?auto=format&fit=crop&w=1200&q=85"
-            alt="Sunlit stone stairway and garden arch on the French Riviera"
-            loading="lazy"
-          >
+          <img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.56.05.jpeg" alt="Mixed planting in a wide terracotta bowl" loading="lazy">
         </a>
 
-        <a class="latest-item" href="concepts.html" id="concepts">
-          <p class="latest-date">05 NOV 2026</p>
-          <h3>Design Idea</h3>
-          <p class="latest-description">Exploring a different planting approach.</p>
+        <a class="latest-item" href="concepts.html#mediterranean-courtyard" id="concepts">
+          <p class="latest-date">05 NOV 2026 · Design Idea</p>
+          <h3>Mediterranean Courtyard</h3>
+          <p class="latest-description">Warm stone and the silvery leaves of olive trees set the palette for this courtyard. Layers of lower planting soften the edges of the paving and frame the open space.</p>
           <span class="latest-action">View design <span aria-hidden="true">→</span></span>
-          <img
-            class="latest-image"
-            src="https://images.unsplash.com/photo-1770460063079-4849ef1b876e?auto=format&fit=crop&w=1200&q=85"
-            alt="Mediterranean garden with layered greenery and terracotta details"
-            loading="lazy"
-          >
+          <img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.44.13.jpeg" alt="Design study photograph 1">
         </a>
       </div>
     </section>
@@ -341,24 +331,30 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
 
   <footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer>
 </div><script>
-    // Keep the featured note in sync, leaving the static preview as a fallback.
-    (async () => {
-      const card = document.querySelector('.latest-item[href^="journal.html#"]');
-      if (!card) return;
+    // Static previews remain available when a detail page is offline.
+    document.querySelectorAll('a.latest-item').forEach(async card => {
       try {
         const response = await fetch(card.pathname);
         if (!response.ok) return;
         const template = document.createElement('template');
         template.innerHTML = await response.text();
-        const note = Array.from(template.content.querySelectorAll('a.journey-row'))
-          .find(link => link.getAttribute("href") === card.hash);
-        if (!note) return;
-        const title = note.querySelector('h2')?.textContent.trim();
-        const summary = note.querySelector('.journey-copy h2 + p')?.textContent.trim();
+        const root = template.content;
+        const source = !card.hash ? root.querySelector('main') :
+          root.getElementById(card.hash.slice(1)) ||
+          Array.from(root.querySelectorAll('a.journey-row')).find(a => a.getAttribute('href') === card.hash);
+        if (!source) return;
+        const title = source.querySelector('h1,h2')?.textContent.trim();
+        const summary = source.querySelector('.journey-copy h2 + p,.project-notes,.design-detail p')?.textContent.trim();
+        const photo = source.querySelector('.photo-tile:last-child img') || source.querySelector('img');
         if (title) card.querySelector('h3').textContent = title;
         if (summary) card.querySelector('.latest-description').textContent = summary;
-      } catch { /* Keep the original preview when offline. */ }
-    })();
+        if (photo) {
+          const image = card.querySelector('img');
+          image.src = photo.getAttribute('src');
+          image.alt = photo.alt;
+        }
+      } catch { /* Keep the static preview. */ }
+    });
   </script>
 </body>
 </html>
