@@ -92,11 +92,18 @@ body:has(.note-view[open]){overflow:hidden}
 .search-notes input{flex:1;min-width:0;height:44px;background:transparent;border:0;outline:0;font:400 16px "DM Sans",sans-serif;color:inherit}
 #note-count{font:400 14px "DM Sans",sans-serif;color:#60665b}
 .journey-list .journey-row:nth-child(odd) img{grid-column:1;grid-row:1}
+</style><style>
+.note-tools{gap:12px}
+.note-tools .search-notes{flex:1 1 160px;max-width:420px;min-width:0}
+.note-tools button{border:0;background:#07382d;color:#fff;border-radius:24px;padding:0 22px;min-height:46px;font:500 15px "DM Sans",sans-serif;cursor:pointer}
+.note-tools button:hover{background:#185340}
+#note-count{overflow-wrap:anywhere}
+@media(max-width:680px){#note-count{flex-basis:100%}.note-tools button{padding:0 16px}}
 </style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html" aria-current="page">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro journal-intro"><div class="journal-intro-copy"><p class="eyebrow">Observations along the way</p><h1 class="page-title">Journal</h1><p class="intro-copy journal-quote"><span class="quote-mark quote-open" aria-hidden="true">“</span><span class="quote-text">A place to slow down and notice the details that shape a garden. I write about plants, soil, materials and the quiet changes that happen as a space grows — what thrives, what needs patience, and what I discover along the way. Each note is a small part of learning to see gardens more thoughtfully.</span><span class="quote-mark quote-close" aria-hidden="true">”</span></p></div><div class="journal-signature" aria-label="Signed by Watsen"><span class="signature-rule"></span><span class="signature-word">Watsen</span></div></section><section class="shell section journal-journeys">
-<div class="note-tools" id="journal-list">
+<form class="note-tools" id="journal-list" role="search" action="journal.html#journal-list">
 <label class="search-notes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
-<input type="search" id="note-query" aria-label="Search journal" placeholder="Search journal…" autocomplete="off"></label>
-<span id="note-count" role="status"></span></div>
+<input type="search" id="note-query" name="q" enterkeyhint="search" aria-label="Search journal" placeholder="Search journal…" autocomplete="off"></label>
+<button type="submit">Search</button><span id="note-count" role="status"></span></form>
 <div class="journey-list">
 <a href="#journey-1" class="journey-row journey-image-left" aria-label="Read More — Container Planting">
 <img loading="lazy" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Agave growing in a terracotta pot among other container plants">
@@ -185,24 +192,32 @@ function showPage(page){
   list.after(nav);
 }
 
+const summaries=new Map(allNotes.map(n=>[n,n.querySelector('h2 + p').textContent]));
 // Use the full entry for previews when it exists, without changing the dialog.
 for(const note of notes){
   const entry=document.getElementById(note.hash.slice(1)+'-body');
   if(entry)note.querySelector('h2 + p').textContent=entry.content.textContent.trim().replace(/\s+/g,' ');
 }
+const normalize=value=>value.toLowerCase().trim().replace(/\s+/g,' ');
+const entries=allNotes.map(note=>{
+  const title=normalize(note.querySelector('h2').textContent);
+  const text=normalize([title,summaries.get(note),note.querySelector('.journey-number').textContent,note.querySelector('h2 + p').textContent].join(' '));
+  return {note,title,text};
+});
 function filterNotes(){
-  const terms=search.value.toLowerCase().trim().split(/\s+/);
-  notes=allNotes.filter(note=>{
-    const text=['.journey-number','h2','h2 + p'].map(s=>note.querySelector(s).textContent).join(' ').toLowerCase();
-    return terms.every(term=>text.includes(term));
-  });
+  const query=search.value.trim();
+  const phrase=normalize(query);
+  const terms=phrase.split(' ');
+  const rank=entry=>entry.title===phrase?0:entry.title.includes(phrase)?1:terms.every(t=>entry.title.includes(t))?2:3;
+  notes=phrase?entries.filter(e=>terms.every(t=>e.text.includes(t))).sort((a,b)=>rank(a)-rank(b)).map(e=>e.note):allNotes;
   pageCount=Math.ceil(notes.length/perPage);
-  count.textContent=notes.length ? notes.length+(notes.length===1?' note':' notes') : 'No notes found. Try another keyword.';
+  count.textContent=phrase ? (notes.length?notes.length+(notes.length===1?' result':' results'):'No results')+' for “'+query+'”'+(notes.length?'':'. Try another keyword.') : notes.length+' notes';
   showPage(currentPage());
 }
 search.value=new URLSearchParams(location.search).get('q')||'';
 filterNotes();
-search.addEventListener('input',()=>{
+function submitSearch(event){
+  event.preventDefault();
   const url=new URL(location.href);
   url.hash='';
   url.searchParams.delete('page');
@@ -210,6 +225,18 @@ search.addEventListener('input',()=>{
   else url.searchParams.delete('q');
   history.replaceState(null,'',url);
   filterNotes();
+  search.blur();
+  search.form.scrollIntoView({block:'start'});
+}
+search.form.addEventListener('submit',submitSearch);
+search.addEventListener('input',()=>{
+  if(!search.value){
+    const url=new URL(location.href);
+    url.searchParams.delete('q');
+    url.searchParams.delete('page');
+    history.replaceState(null,'',url);
+    filterNotes();
+  }
 });
 function renderNote(){
   const index=notes.findIndex(note=>note.hash===location.hash);
