@@ -20,7 +20,7 @@ main img:not(.watsen-mark){width:100%;height:auto;max-height:none;aspect-ratio:4
 
 /* The garden artwork includes the original wordmark at left. */
 .watsen-art-footer .garden-panel{position:relative;width:fit-content;max-width:100%;margin:auto}
-.watsen-art-footer .garden-panel>img{
+.watsen-paper .watsen-art-footer .garden-panel>img{
   mask:linear-gradient(to right,transparent,black 5% 95%,transparent),
        linear-gradient(to right,transparent 3%,black 5.8% 28%,transparent 31%),
        linear-gradient(transparent 28%,black 32% 49%,transparent 53%);
