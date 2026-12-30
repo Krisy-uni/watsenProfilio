@@ -138,6 +138,9 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       margin-left: 8%;
     }
+    .latest-item { display:block; color:inherit; text-decoration:none; }
+    .latest-item:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+    .latest-item:focus-visible { outline:2px solid #07382d; outline-offset:4px; }
     .latest-item {
       min-width: 0;
       padding: 0 clamp(16px, 2vw, 30px);
@@ -286,7 +289,7 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
       </div>
 
       <div class="latest-grid">
-        <article class="latest-item" id="journal">
+        <a class="latest-item" href="journal.html" id="journal">
           <p class="latest-date">18 NOV 2026</p>
           <h3>Plant Note</h3>
           <p class="latest-description">Understanding soil moisture in garden planting.</p>
@@ -296,9 +299,9 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
             alt="Olive trees and stone architecture in a Mediterranean courtyard"
             loading="lazy"
           >
-        </article>
+        </a>
 
-        <article class="latest-item">
+        <a class="latest-item" href="project.html">
           <p class="latest-date">12 NOV 2026</p>
           <h3>Garden Project</h3>
           <p class="latest-description">Residential garden — The Gap.</p>
@@ -308,9 +311,9 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
             alt="Sunlit stone stairway and garden arch on the French Riviera"
             loading="lazy"
           >
-        </article>
+        </a>
 
-        <article class="latest-item" id="concepts">
+        <a class="latest-item" href="concepts.html" id="concepts">
           <p class="latest-date">05 NOV 2026</p>
           <h3>Design Idea</h3>
           <p class="latest-description">Exploring a different planting approach.</p>
@@ -320,7 +323,7 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
             alt="Mediterranean garden with layered greenery and terracotta details"
             loading="lazy"
           >
-        </article>
+        </a>
       </div>
     </section>
 
