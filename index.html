@@ -138,7 +138,16 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       margin-left: 8%;
     }
-    .latest-item .latest-image { margin-top:auto; }
+    .latest-item h3, .latest-item .latest-description {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .latest-item h3 { -webkit-line-clamp:2; line-clamp:2; line-height:1.25; }
+    .latest-item .latest-description { -webkit-line-clamp:3; line-clamp:3; min-height:0; margin-bottom:12px; }
+    .latest-action { margin: auto 0 18px; font-size:14px; font-weight:500; color:#07382d; }
+    .latest-item:is(:hover,:focus-visible) .latest-action { text-decoration:underline; text-underline-offset:4px; }
     .latest-item { display:flex; flex-direction:column; color:inherit; text-decoration:none; }
     .latest-item:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
     .latest-item:focus-visible { outline:2px solid #07382d; outline-offset:4px; }
@@ -294,6 +303,7 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
           <p class="latest-date">18 NOV 2026 · Plant Note</p>
           <h3>Container Planting</h3>
           <p class="latest-description">Exploring form, structure and planting combinations through a collection of potted plants, with the agave as a strong architectural focal point.</p>
+          <span class="latest-action">Read more <span aria-hidden="true">→</span></span>
           <img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Agave growing in a terracotta pot among other container plants" loading="lazy">
         </a>
 
@@ -301,6 +311,7 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
           <p class="latest-date">12 NOV 2026</p>
           <h3>Garden Project</h3>
           <p class="latest-description">Residential garden — The Gap.</p>
+          <span class="latest-action">View project <span aria-hidden="true">→</span></span>
           <img
             class="latest-image"
             src="https://images.unsplash.com/photo-1763114562972-ce2f8984cf45?auto=format&fit=crop&w=1200&q=85"
@@ -313,6 +324,7 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
           <p class="latest-date">05 NOV 2026</p>
           <h3>Design Idea</h3>
           <p class="latest-description">Exploring a different planting approach.</p>
+          <span class="latest-action">View design <span aria-hidden="true">→</span></span>
           <img
             class="latest-image"
             src="https://images.unsplash.com/photo-1770460063079-4849ef1b876e?auto=format&fit=crop&w=1200&q=85"
@@ -328,5 +340,25 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
   </main>
 
   <footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer>
-</div></body>
+</div><script>
+    // Keep the featured note in sync, leaving the static preview as a fallback.
+    (async () => {
+      const card = document.querySelector('.latest-item[href^="journal.html#"]');
+      if (!card) return;
+      try {
+        const response = await fetch(card.pathname);
+        if (!response.ok) return;
+        const template = document.createElement('template');
+        template.innerHTML = await response.text();
+        const note = Array.from(template.content.querySelectorAll('a.journey-row'))
+          .find(link => link.getAttribute("href") === card.hash);
+        if (!note) return;
+        const title = note.querySelector('h2')?.textContent.trim();
+        const summary = note.querySelector('.journey-copy h2 + p')?.textContent.trim();
+        if (title) card.querySelector('h3').textContent = title;
+        if (summary) card.querySelector('.latest-description').textContent = summary;
+      } catch { /* Keep the original preview when offline. */ }
+    })();
+  </script>
+</body>
 </html>
