@@ -87,7 +87,12 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
 </style><style>
 .project-tabs{display:flex;gap:clamp(18px,3vw,42px);align-items:center;border-bottom:1px solid #dcd9d0;margin-bottom:28px}
 .project-tabs a{position:relative;display:flex;align-items:center;min-height:46px;padding:6px 0 12px;text-decoration:none;color:#737269;font:500 clamp(16px,1.7vw,22px)/1.3 "DM Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:color .18s}
-.project-tabs a:is([aria-current],:hover,:focus-visible){color:#07382d}
+.project-tabs a[aria-current]{color:#07382d}
+.project-tabs a{isolation:isolate}
+.project-tabs a::before{content:"";position:absolute;inset:0 -12px 6px;border-radius:9px;z-index:-1;pointer-events:none;background:#07382d;opacity:0;transition:opacity .18s}
+.project-tabs a:is(:hover,:focus-visible){color:#f7f4ee}
+.project-tabs a:is(:hover,:focus-visible)::before{opacity:1}
+@media(max-width:560px){.project-tabs a::before{inset:3px -7px}}
 .project-tabs a[aria-current]::after{content:"";position:absolute;bottom:-1px;left:0;height:3px;width:48px;background:#07382d;border-radius:2px}
 .project-tabs a:focus-visible{outline:2px solid #07382d;outline-offset:3px}
 @media(max-width:560px){.project-tabs{justify-content:space-between;gap:8px;margin-bottom:22px}.project-tabs a{font-size:clamp(12px,3.55vw,16px);letter-spacing:.04em;padding:4px 0}}
