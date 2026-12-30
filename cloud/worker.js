@@ -12,7 +12,8 @@ async function authenticated(req,e){
  try{
   const {payload}=await jwtVerify(req.headers.get('Cf-Access-Jwt-Assertion')||'',keys,
    {issuer:iss,audience:e.AUD,algorithms:['RS256'],requiredClaims:['exp','email']})
-  return payload.email.toLowerCase()===e.ADMIN_EMAIL.toLowerCase()
+  const emails=Array.isArray(e.ADMIN_EMAIL)?e.ADMIN_EMAIL:[e.ADMIN_EMAIL]
+  return emails.some(email=>email.trim().toLowerCase()===payload.email.trim().toLowerCase())
  }catch{return false}
 }
 export default {async fetch(req,e){

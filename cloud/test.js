@@ -78,3 +78,9 @@ test('mock photo storage preserves original, gates preview until published, with
  await api(request('/admin/save',{...row,id:post.id,published:false}),env)
  assert.equal((await image()).status,404)
 })
+import adminHandler from './admin-entry.js'
+test('admin service blocks absent config and unauthenticated access and has no public API',async()=>{
+ assert.equal((await adminHandler.fetch(request('/admin'),{})).status,403)
+ assert.equal((await adminHandler.fetch(request('/admin/list'),{ADMIN_CONFIG:JSON.stringify({team:'example',aud:'sample',emails:['a@example.com','b@example.com']})})).status,403)
+ assert.equal((await adminHandler.fetch(request('/api/endorsements'),{})).status,404)
+})

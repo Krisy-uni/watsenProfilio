@@ -3,7 +3,7 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 <style>
 *{box-sizing:border-box}body{max-width:750px;margin:auto;padding:20px;background:#f7f4ee;color:#07382d;font:16px/1.65 system-ui}header,nav,#photos{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header{justify-content:space-between}header img{width:120px;mix-blend-mode:darken}button,a{color:inherit;cursor:pointer}button,input,select,textarea{font:inherit;border-radius:9px;border:1px solid #c5cdc2;padding:9px 12px;background:#fffefa}button{color:#07382d}button:hover,.primary{background:#07382d;color:white}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin:5px 0 14px}article,form{border-top:1px solid #d9dbcd;padding:16px 0}article{white-space:pre-wrap;overflow-wrap:anywhere}article img{width:100%}button{margin:4px 3px 4px 0}#photos img{width:84px;height:84px;object-fit:contain;display:block}output{display:block;position:sticky;top:0;background:#f7f4ee;color:#854129}h2{font-size:20px}small{color:#586855}
 </style>
-<header><img src="/assets/watsen-space.png" alt="Watsen Space"><a href="/">查看网站</a></header>
+<header><img src="https://watsen-space.watsenlin.workers.dev/assets/watsen-space.png" alt="Watsen Space"><a href="https://watsen-space.watsenlin.workers.dev/">查看网站</a></header>
 <h2>内容管理</h2><nav><button class="primary" id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
 <output role="status"></output><section></section>
 <form hidden onsubmit="return false">

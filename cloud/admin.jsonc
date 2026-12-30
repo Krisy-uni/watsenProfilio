@@ -1,0 +1,23 @@
+{
+  "workers_dev": true,
+  "preview_urls": false,
+  "name": "watsen-admin",
+  "main": "admin-entry.js",
+  "compatibility_date": "2026-01-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "watsen-space",
+      "database_id": "8d2a0910-0dc1-4cb2-acca-0551937059f8"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "watsen-originals"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  }
+}
