@@ -82,3 +82,10 @@ footer.footer.watsen-art-footer .garden-panel>img{
  }
  .watsen-paper .note-view img,.watsen-paper #photo-view img{aspect-ratio:auto}
 }
+
+@media(max-width:680px){
+ footer.watsen-art-footer .garden-panel::after{
+   background-image:url("../assets/footer-mark.svg");
+   filter:none;mix-blend-mode:normal;
+ }
+}
