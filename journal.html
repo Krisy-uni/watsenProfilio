@@ -87,18 +87,18 @@ body:has(.note-view[open]){overflow:hidden}
 #journal-list{scroll-margin-top:24px}
 </style><style>
 .note-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:0 0 24px;color:#07382d}
-.search-notes{display:flex;align-items:center;gap:12px;width:min(100%,420px);box-sizing:border-box;padding:0 16px;border:1px solid #bbbeb2;border-radius:24px}
+.search-notes{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:0 16px;border:1px solid #bbbeb2;border-radius:24px}
 .search-notes:focus-within{border-color:#07382d;box-shadow:0 0 0 1px #07382d}
 .search-notes input{flex:1;min-width:0;height:44px;background:transparent;border:0;outline:0;font:400 16px "DM Sans",sans-serif;color:inherit}
 #note-count{font:400 14px "DM Sans",sans-serif;color:#60665b}
 .journey-list .journey-row:nth-child(odd) img{grid-column:1;grid-row:1}
 </style><style>
-.note-tools{gap:12px}
-.note-tools .search-notes{flex:1 1 160px;max-width:420px;min-width:0}
+.note-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;width:100%}
+.note-tools .search-notes{min-width:0}
 .note-tools button{border:0;background:#07382d;color:#fff;border-radius:24px;padding:0 22px;min-height:46px;font:500 15px "DM Sans",sans-serif;cursor:pointer}
 .note-tools button:hover{background:#185340}
-#note-count{overflow-wrap:anywhere}
-@media(max-width:680px){#note-count{flex-basis:100%}.note-tools button{padding:0 16px}}
+#note-count{grid-column:1/-1;overflow-wrap:anywhere}
+@media(max-width:680px){.note-tools button{padding:0 16px}}
 </style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html" aria-current="page">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro journal-intro"><div class="journal-intro-copy"><p class="eyebrow">Observations along the way</p><h1 class="page-title">Journal</h1><p class="intro-copy journal-quote"><span class="quote-mark quote-open" aria-hidden="true">“</span><span class="quote-text">A place to slow down and notice the details that shape a garden. I write about plants, soil, materials and the quiet changes that happen as a space grows — what thrives, what needs patience, and what I discover along the way. Each note is a small part of learning to see gardens more thoughtfully.</span><span class="quote-mark quote-close" aria-hidden="true">”</span></p></div><div class="journal-signature" aria-label="Signed by Watsen"><span class="signature-rule"></span><span class="signature-word">Watsen</span></div></section><section class="shell section journal-journeys">
 <form class="note-tools" id="journal-list" role="search" action="journal.html#journal-list">
 <label class="search-notes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
