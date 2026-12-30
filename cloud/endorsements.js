@@ -37,25 +37,35 @@
       const response=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(15000)});
       if(!response.ok)throw Error();
       const rows=await response.json();
+      const portraits=document.getElementById('portraits').content.children;
+      const roles=new Map([['Client','client'],['Colleague','colleague'],['Friend','friend'],
+        ['Former Manager','manager'],['Former manager / supervisor','manager'],
+        ['Collaborator','colleague'],['Other','client']]);
+      const context=['Garden project','Project collaboration','Personal','Previous workplace'];
       const cards=rows.map(row=>{
         const article=element('article','endorsement'),person=element('div','person'),bio=element('div','');
-        const avatar=element('div','avatar',Array.from(row.name)[0].toUpperCase());
-        avatar.style.cssText='display:grid;place-items:center;background:#dce5d8;color:#07382d;font-size:22px';
+        const avatar=element('div','avatar');
+        const index=row.sample ? row.sample-1 : Array.from(row.name).reduce((sum,c)=>sum+c.codePointAt(0),0)%portraits.length;
         avatar.setAttribute('aria-hidden','true');
-        bio.append(element('p','person-name',row.name),element('span','role client',row.relationship));
+        avatar.append(portraits[index].cloneNode(true));
+        bio.append(element('p','person-name',row.name),element('span','role '+(roles.get(row.relationship)||'client'),row.relationship));
         person.append(avatar,bio);
-        const copy=element('p','endorsement-copy',row.message);
+        const details=element('div','');
+        const copy=element('p','endorsement-copy',row.sample?row.message.replace(/^Sample only · /,''):row.message);
         copy.style.whiteSpace='pre-wrap';
         article.style.overflowWrap='anywhere';
-        article.append(person,copy);
+        details.append(copy,element('p','endorsement-by',row.sample?context[index]+' · Sample profile':'Shared with permission'));
+        article.append(person,details);
         return article;
       });
       list.replaceChildren(...cards);
-      status.textContent=cards.length?'':'No endorsements have been published yet.';
-      status.hidden=cards.length>0;
+      const samples=rows.filter(row=>row.sample).length;
+      status.textContent=!rows.length?'No endorsements have been published yet.':
+        samples===rows.length?'Sample entries for layout preview · Not real endorsements':
+        samples?'Entries marked “Sample profile” are for layout preview only.':'';
+      status.hidden=!status.textContent;
     }catch{list.replaceChildren();status.hidden=false;status.textContent='Endorsements are temporarily unavailable. Please try again later.'}
   }
   load();
   window.addEventListener('pageshow',event=>{if(event.persisted)load()});
 })();
-

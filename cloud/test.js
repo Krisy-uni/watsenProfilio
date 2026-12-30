@@ -49,3 +49,13 @@ test('missing or invalid access credentials fail closed',async()=>{
   assert.equal((await worker.fetch(req,{...e,TEAM:'example',AUD:'sample',ADMIN_EMAIL:'test@example.com'})).status,403)
  }
 })
+
+test('only reserved sample rows receive sample metadata',async()=>{
+ db.exec("INSERT INTO reviews(id,name,relationship,message,state) VALUES(-1001,'A','Client','Example','approved'),(42,'B','Friend','Sample only · genuine','approved')")
+ try{
+  const [normal,example]=await call('/api/endorsements')
+  assert.equal(example.sample,1)
+  assert.equal(normal.sample,undefined)
+  assert.equal(normal.id,undefined)
+ }finally{db.exec("DELETE FROM reviews WHERE id IN (-1001,42)")}
+})

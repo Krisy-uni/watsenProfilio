@@ -9,7 +9,13 @@ export async function api(req,e){
  if(!e.PHOTOS&&(p.startsWith('/image/')||p.startsWith('/admin/image/')||p==='/admin/upload'))return json({error:'图片存储未启用'},503)
  const sql=(q,...v)=>v.length?e.DB.prepare(q).bind(...v):e.DB.prepare(q)
  if(m==='GET'){
-  if(p==='/api/endorsements')return json((await sql("SELECT name,relationship,message FROM reviews WHERE state='approved' ORDER BY id DESC").all()).results)
+  if(p==='/api/endorsements'){
+   const {results}=await sql("SELECT id,name,relationship,message FROM reviews WHERE state='approved' ORDER BY id DESC").all()
+   return json(results.map(({id,...row})=>{
+    if(id>=-1004&&id<=-1001)row.sample=-1000-id
+    return row
+   }))
+  }
   if(p==='/admin/list')return json({posts:(await sql('SELECT * FROM posts ORDER BY updated DESC').all()).results,reviews:(await sql("SELECT * FROM reviews WHERE state!='rejected' ORDER BY id DESC").all()).results})
   const id=p.split('/').pop()
   if(uuid(id)&&(p==='/image/'+id||p==='/admin/image/'+id)){
