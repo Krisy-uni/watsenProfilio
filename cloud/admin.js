@@ -8,7 +8,7 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 <output role="status"></output><section></section>
 <form hidden onsubmit="return false">
 <label>栏目<select name="kind"><option value="journal">Journal · 笔记</option><option value="work">Work · 项目</option><option value="concepts">Designs · 设计</option></select></label>
-<small>图片存储未启用，可以直接发布文字。</small><div hidden><label>照片 · 首张为封面<input type="file" multiple accept="image/*,.heic,.heif" id="upload"></label><small>保留原图，单张最多 20 MB。点缩略图可从文章移除。</small><div id="photos"></div></div>
+<div><label>照片 · 首张为封面<input type="file" multiple accept="image/*,.heic,.heif" id="upload"></label><small>保留原图，单张最多 20 MB。点缩略图可从文章移除。</small><div id="photos"></div></div>
 <label>中文原稿<textarea name="zh" rows="5"></textarea></label>
 <button type="button" id="translate">翻译成英文</button> <small>仅发送中文正文给 Gemini。请勿填写客户隐私。</small>
 <label>英文标题<input name="title" maxlength="200"></label><label>英文正文<textarea name="body" rows="7"></textarea></label>
@@ -72,8 +72,13 @@ async function list(review=false){
  if(!panel.children.length)panel.textContent=review?'暂无评价':'暂无后台创建的内容'
 }
 $('#upload').onchange=action(async()=>{
- for(const file of $('#upload').files){photos.push((await call('upload',file,true)).id);thumbs()}
- $('#upload').value=''
+ const queue=Array.from($('#upload').files);$('#upload').value=''
+ for(const [i,file] of queue.entries()){
+  if(file.size>20000000)throw Error('单张照片需在 20 MB 以内')
+  statusLine.textContent='上传中 '+(i+1)+' / '+queue.length
+  photos.push((await call('upload',file,true)).id);thumbs()
+ }
+ statusLine.textContent='已上传 '+queue.length+' 张，记得保存草稿或发布'
 })
 $('#translate').onclick=action(async()=>{
  const zh=fields.zh.value,old=fields.body.value

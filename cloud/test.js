@@ -59,3 +59,22 @@ test('only reserved sample rows receive sample metadata',async()=>{
   assert.equal(normal.id,undefined)
  }finally{db.exec("DELETE FROM reviews WHERE id IN (-1001,42)")}
 })
+test('mock photo storage preserves original, gates preview until published, withdraws access',async()=>{
+ const objects=new Map()
+ const photos={put:async(k,v)=>objects.set(k,await new Response(v).text()),get:async k=>objects.has(k)?{body:objects.get(k)}:null,delete:async k=>objects.delete(k)}
+ const env={...e,PHOTOS:photos,IMAGES:{input:body=>({output:async opts=>{
+  assert.equal(body,'original')
+  assert.equal(opts.format,'image/webp')
+  return {response:()=>new Response('converted',{headers:{'Content-Type':opts.format}})}
+ }})}}
+ const upload=new Request('https://test.local/admin/upload',{method:'POST',body:'original',headers:{'Content-Length':'8'}})
+ const {id}=await (await api(upload,env)).json()
+ assert.equal(objects.get('original/'+id),'original')
+ const image=()=>api(request('/image/'+id),env)
+ assert.equal((await image()).status,404)
+ const row={kind:'work',zh:'原稿',title:'Example',body:'Test',location:'Brisbane',day:'2026-12-30',photos:[id],published:true}
+ const post=await (await api(request('/admin/save',row),env)).json()
+ assert.equal(await (await image()).text(),'converted')
+ await api(request('/admin/save',{...row,id:post.id,published:false}),env)
+ assert.equal((await image()).status,404)
+})

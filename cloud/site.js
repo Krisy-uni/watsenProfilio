@@ -27,6 +27,7 @@ export async function api(req,e){
  }
  if(m!=='POST')return json({},405)
  if(p==='/admin/upload'){
+  if(!e.IMAGES)return json({error:'图片转换未启用'},503)
   const n=Number(req.headers.get('Content-Length'))
   if(!n||n>20000000)return json({error:'单张照片需在 20 MB 以内'},413)
   const id=crypto.randomUUID()
@@ -35,7 +36,7 @@ export async function api(req,e){
    const original=await e.PHOTOS.get('original/'+id)
    const converted=await e.IMAGES.input(original.body).output({format:'image/webp',quality:88})
    const result=converted.response()
-   if(!result.ok)throw Error()
+   if(!result.ok||!result.headers.get('Content-Type')?.startsWith('image/webp'))throw Error()
    await e.PHOTOS.put('web/'+id,await result.arrayBuffer())
    return json({id})
   }catch{
