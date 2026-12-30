@@ -32,3 +32,19 @@ footer.footer.watsen-art-footer .garden-panel>img{
   filter:grayscale(1) contrast(1.65) invert(1) brightness(.70) sepia(.72);
   mix-blend-mode:screen;pointer-events:none;
 }
+
+/* Handsets: crop the baked-in lettering out of the illustration entirely. */
+@media(max-width:680px){
+ .watsen-paper footer.watsen-art-footer{background:#013b2c;padding:24px 0 10px}
+ footer.watsen-art-footer .garden-panel{width:100%;overflow:hidden;padding-top:94px}
+ footer.footer.watsen-art-footer .garden-panel>img{
+   width:143%;max-width:none;height:auto;max-height:none;margin-left:-43%;
+   mask:linear-gradient(to right,transparent 30.2%,black 38% 95%,transparent);
+ }
+ footer.watsen-art-footer .garden-panel::after{width:122px;left:50%;transform:translateX(-50%);top:0;box-shadow:none}
+ footer.watsen-art-footer .garden-panel::before{
+   content:"Work · Plants · Design\A Brisbane, Australia";white-space:pre;
+   position:absolute;inset:55px 0 auto;text-align:center;color:#e8dec6;
+   font:400 12px/1.55 "DM Sans",sans-serif;
+ }
+}
