@@ -99,6 +99,13 @@ body:has(.note-view[open]){overflow:hidden}
 <nav class="note-nav"><a href="#journal-list" autofocus>← Journal</a></nav>
 <div class="note-photo"><div id="note-image"></div><a class="note-turn" aria-label="Previous" title="Previous"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><a class="note-turn" aria-label="Next" title="Next"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div>
 <div id="note-body" aria-live="polite"></div></dialog>
+<template id="long-note-preview">
+<p>What caught my eye first was the orange against the white wall. The flowers are small, but the gaps in the concrete blocks give each little cluster a patch of light to stand out against.</p>
+<p>Then I noticed the shadows. The pattern on the wall is very regular. In front of it, the stems lean in different directions, crossing the openings and breaking up the rows. A few leaves reach almost as high as the flowers.</p>
+<p>Down at the rim of the pot, the planting feels quite different. Fine silver foliage spills over the edge, while the broader green leaves hold their shape. There’s very little bare terracotta left to see from this angle.</p>
+<p>One thing I’d like to try is moving the smaller pots a little further apart. A narrow gap might be enough to show where one plant ends and the next begins, without losing the feeling of a single group.</p>
+<p>It would be interesting to photograph this corner again in the late afternoon, from exactly the same spot, and see where the shadows fall.</p>
+</template>
 <script>
 const notes = [...document.querySelectorAll('a.journey-row')];
 const viewer = document.querySelector('.note-view');
@@ -111,6 +118,9 @@ function renderNote(){
   const body=document.getElementById('note-body');
   document.getElementById('note-image').replaceChildren(notes[index].querySelector('img').cloneNode(true));
   body.replaceChildren(notes[index].querySelector('.journey-copy').cloneNode(true));
+  if(index===0 && new URLSearchParams(location.search).get('preview')==='long'){
+    body.querySelector('.journey-copy h2 + p').replaceWith(document.getElementById('long-note-preview').content.cloneNode(true));
+  }
   body.querySelector('h2').id='note-title';
   prev.href=notes[(index+notes.length-1)%notes.length].hash;
   next.href=notes[(index+1)%notes.length].hash;
