@@ -57,12 +57,14 @@ body{background:#e8e5dd}
         <p>If we’ve worked together, or you know me in another part of life, I’d be glad if you shared a little about your experience. A few honest words are more than enough.</p>
         <p class="leave-note">Your words will be reviewed before they appear on the Endorsements page. Thank you for taking the time.</p>
       </div>
-      <form class="leave-form" onsubmit="event.preventDefault();alert('This is a visual preview. Submission will be connected in a later phase.');">
-        <div class="field"><label for="name">Your name</label><input id="name" name="name" required ></div>
+      <form class="leave-form" method="post" action="/api/endorsements">
+        <div class="field"><label for="name">Your name</label><input id="name" name="name" maxlength="80" required ></div>
         <div class="field"><label for="relationship">Relationship</label><select id="relationship" name="relationship" required><option value="" selected disabled>Please choose</option><option>Client</option><option>Colleague</option><option>Friend</option><option>Former manager / supervisor</option><option>Collaborator</option><option>Other</option></select></div>
-        <div class="field"><label for="message">Your impression of me</label><textarea id="message" name="message" required ></textarea></div>
-        <label class="consent"><input type="checkbox" required><span>I’m happy for my words to be reviewed and shared on this website.</span></label>
-        <button class="send" type="submit">Share a few words <span aria-hidden="true">→</span></button>
+        <div class="field"><label for="message">Your impression of me</label><textarea id="message" name="message" maxlength="2000" required ></textarea></div>
+        <label class="consent"><input type="checkbox" name="consent" required><span>I’m happy for my words to be reviewed and shared on this website.</span></label>
+        <button class="send" type="submit" disabled>Share a few words <span aria-hidden="true">→</span></button>
+      <p role="status" id="submission-status" aria-live="polite"></p>
+        <noscript>Please enable JavaScript to submit your feedback.</noscript>
       </form>
     </section>
     <div class="photo-strip" aria-label="Garden and plant photographs">
@@ -72,5 +74,5 @@ body{background:#e8e5dd}
     </div>
   </main>
   <footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer>
-</div></body>
+</div><script defer src="endorsements.js"></script></body>
 </html>
