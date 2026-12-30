@@ -284,16 +284,7 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
 }
 @media(max-width:680px){#latest-title{font-size:21px}}
 </style><style>
-.phone-menu{display:none}
 @media(max-width:680px){
- .watsen-paper .watsen-header{flex-flow:row wrap;justify-content:space-between;align-items:center;min-height:0;padding:16px 0;gap:10px}
- .watsen-header .watsen-brand img.space-logo{width:116px}
- .phone-menu{display:flex;align-items:center;justify-content:center;gap:10px;background:none;border:0;color:#07382d;font:500 14px "DM Sans",sans-serif;min-height:44px;padding:0 5px 0 12px}
- .phone-menu:after{content:"";width:20px;height:6px;border-block:1.5px solid}
- .phone-menu[aria-expanded=true]{background:#07382d;color:#f7f4ee;padding-right:12px}
- .watsen-paper .watsen-header .watsen-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;font-size:15px}
- .watsen-paper .watsen-header .watsen-nav a{padding:13px 8px}
- .watsen-paper .watsen-header .phone-menu[aria-expanded=false]+nav{display:none}
  .hero{gap:24px;padding:0 0 28px}
  .hero-image-wrap,.latest-image{order:-1}
  main .hero img.hero-image,main .latest-item img.latest-image{aspect-ratio:16/9;object-fit:cover;object-position:center}
@@ -310,29 +301,9 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
  .latest-grid{gap:24px}
  .latest-item:last-child{padding-bottom:0}
 }
-</style></head>
+</style><link rel="stylesheet" href="styles/phone-navigation.css"></head>
 <body><div class="watsen-paper">
-  <header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><script>
-{
- const nav=document.querySelector('.watsen-nav');
- const menu=document.createElement('button');
- nav.id='home-navigation';
- menu.className='phone-menu';
- menu.type='button';
- menu.setAttribute('aria-controls',nav.id);
- function expand(open){
-   menu.setAttribute('aria-expanded',String(open));
-   menu.textContent=open?'Close':'Menu';
- }
- expand(false);
- menu.onclick=()=>expand(menu.getAttribute('aria-expanded')!=='true');
- nav.before(menu);
- nav.parentElement.addEventListener('keydown',e=>{
-   if(e.key==='Escape' && menu.getAttribute('aria-expanded')==='true'){expand(false);menu.focus()}
- });
- nav.addEventListener('click',()=>expand(false));
-}
-</script>
+  <header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><script src="scripts/phone-navigation.js"></script>
 
   <main>
     <section class="site-shell hero" aria-labelledby="hero-title">

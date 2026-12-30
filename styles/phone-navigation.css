@@ -1,0 +1,11 @@
+.phone-menu{display:none}
+@media(max-width:680px){
+ .watsen-paper .watsen-header{flex-flow:row wrap;justify-content:space-between;align-items:center;min-height:0;padding:16px 0;gap:10px}
+ .watsen-header .watsen-brand img.space-logo{width:116px}
+ .phone-menu{display:flex;align-items:center;justify-content:center;gap:10px;background:none;border:0;color:#07382d;font:500 14px "DM Sans",sans-serif;min-height:44px;padding:0 5px 0 12px}
+ .phone-menu:after{content:"";width:20px;height:6px;border-block:1.5px solid}
+ .phone-menu[aria-expanded=true]{background:#07382d;color:#f7f4ee;padding-right:12px}
+ .watsen-paper .watsen-header .watsen-nav{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;font-size:15px}
+ .watsen-paper .watsen-header .watsen-nav a{padding:13px 8px}
+ .watsen-paper .watsen-header .phone-menu[aria-expanded=false]+nav{display:none}
+ }
