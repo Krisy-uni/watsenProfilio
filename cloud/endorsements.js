@@ -37,7 +37,10 @@
       const response=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(15000)});
       if(!response.ok)throw Error();
       const rows=await response.json();
-      const portraits=document.getElementById('portraits').content.children;
+      // Only fixed local SVGs enter this template. Review fields always use textContent.
+      const artwork=document.createElement('template');
+      artwork.innerHTML="<svg viewBox=\"0 0 60 60\"><circle r=\"30\" cx=\"30\" cy=\"30\" fill=\"#dce5d8\"/><path d=\"M8 60c3-13 11-19 22-19s19 6 22 19\" fill=\"#758d70\"/><ellipse cx=\"30\" cy=\"27\" rx=\"13\" ry=\"16\" fill=\"#d9a47f\"/><path d=\"M17 26c-2-14 6-21 15-20 10 0 15 9 11 21l-4-10c-7 3-14 3-21-2z\" fill=\"#5b493d\"/><circle cx=\"25\" cy=\"28\" r=\"1.3\"/><circle cx=\"35\" cy=\"28\" r=\"1.3\"/></svg><svg viewBox=\"0 0 60 60\"><circle r=\"30\" cx=\"30\" cy=\"30\" fill=\"#dfe4ec\"/><path d=\"M8 60c3-13 11-19 22-19s19 6 22 19\" fill=\"#687b96\"/><ellipse cx=\"30\" cy=\"27\" rx=\"13\" ry=\"16\" fill=\"#edc3a2\"/><path d=\"M17 24c0-12 7-18 15-17 9 0 14 8 11 18-3-6-7-9-13-9-4 4-8 6-13 8\" fill=\"#4a403c\"/><circle cx=\"25\" cy=\"28\" r=\"1.3\"/><circle cx=\"35\" cy=\"28\" r=\"1.3\"/></svg><svg viewBox=\"0 0 60 60\"><circle r=\"30\" cx=\"30\" cy=\"30\" fill=\"#efe0d7\"/><path d=\"M8 60c3-13 11-19 22-19s19 6 22 19\" fill=\"#b77c67\"/><ellipse cx=\"30\" cy=\"28\" rx=\"13\" ry=\"16\" fill=\"#c98e6b\"/><path d=\"M16 28c-2-13 5-21 15-21 11 0 16 10 12 23l-4-12c-7 5-14 5-21 2z\" fill=\"#3d332f\"/><circle cx=\"25\" cy=\"29\" r=\"1.3\"/><circle cx=\"35\" cy=\"29\" r=\"1.3\"/></svg><svg viewBox=\"0 0 60 60\"><circle r=\"30\" cx=\"30\" cy=\"30\" fill=\"#e9e3cf\"/><path d=\"M8 60c3-13 11-19 22-19s19 6 22 19\" fill=\"#8a8060\"/><ellipse cx=\"30\" cy=\"27\" rx=\"13\" ry=\"16\" fill=\"#e0b28e\"/><path d=\"M17 25c0-12 7-18 15-17 9 0 14 8 11 18-4-5-9-7-14-7-4 2-7 4-12 6\" fill=\"#76604b\"/><circle cx=\"25\" cy=\"28\" r=\"1.3\"/><circle cx=\"35\" cy=\"28\" r=\"1.3\"/></svg>";
+      const portraits=artwork.content.children;
       const roles=new Map([['Client','client'],['Colleague','colleague'],['Friend','friend'],
         ['Former Manager','manager'],['Former manager / supervisor','manager'],
         ['Collaborator','colleague'],['Other','client']]);
