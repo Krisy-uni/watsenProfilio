@@ -12,7 +12,7 @@ body{background:#e8e5dd}
 @media(max-width:900px){.watsen-paper .watsen-header,.watsen-paper .page-intro,.watsen-paper main>.section,.watsen-paper .footer-inner,.watsen-paper .shell{width:min(calc(100% - 56px),1050px)}.watsen-paper .watsen-header .watsen-nav{gap:8px}.watsen-paper .watsen-header .watsen-nav a{padding:8px 7px}}
 @media(max-width:680px){.watsen-paper .watsen-header,.watsen-paper .page-intro,.watsen-paper main>.section,.watsen-paper .footer-inner,.watsen-paper .shell{width:calc(100% - 40px)}.watsen-paper .watsen-header .watsen-mark{width:54px;height:40px}.watsen-paper .watsen-header .watsen-brand{font-size:16px}.watsen-paper .watsen-header .watsen-nav{gap:10px}}
 </style><style id="watsen-project-photo-wall">
-.watsen-paper main.project-story{width:min(820px,calc(100% - 80px));margin:auto;padding:38px 0 64px}
+.watsen-paper main.project-story{width:min(820px,calc(100% - 80px));margin:auto;padding:0 0 64px}
 .project-story .eyebrow{margin:0 0 12px;color:#416052}
 .project-story h1{font:500 clamp(31px,4vw,44px)/1.12 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;margin:0 0 28px;color:#37372e;text-wrap:balance}
 .project-story h1{margin-bottom:12px}
@@ -25,18 +25,22 @@ body{background:#e8e5dd}
 .project-story .photo-tile:nth-child(2) img{object-position:50% 46%}
 .project-story .detail-body{width:100%;max-width:none;margin:28px 0 0}
 .project-story .project-notes{margin:0 0 20px;font-size:16px;line-height:1.8;color:#56564d}
-.project-story .project-return{display:inline-flex;align-items:center;gap:9px;border:1px solid #07382d;border-radius:9px;color:#07382d;font:500 15px/1.3 "DM Sans",sans-serif;min-height:44px;box-sizing:border-box;padding:8px 16px;text-decoration:none;transition:background .18s,color .18s}
+.return-row .project-return{display:inline-flex;align-items:center;gap:9px;border:1px solid #07382d;border-radius:9px;color:#07382d;font:500 15px/1.3 "DM Sans",sans-serif;min-height:44px;box-sizing:border-box;padding:8px 16px;text-decoration:none;transition:background .18s,color .18s}
 .project-return span:first-child{font-size:20px}
-.project-story>.project-return{margin-bottom:20px}
-.project-story .detail-body .project-return,.project-story .project-return:is(:hover,:focus-visible){background:#07382d;color:#fff;box-shadow:0 4px 12px #07382d26}
-.project-story .detail-body .project-return:hover{background:#155744}
+.project-sticky{position:sticky;top:0;z-index:20;background:#f7f4ee}
+.return-row{width:min(820px,calc(100% - 80px));margin:auto;padding:38px 0 20px}
+html{scroll-padding-top:215px}
+@media(max-width:680px){.return-row{width:calc(100% - 40px);padding:8px 0 18px}}
+@media(max-height:500px){.project-sticky .watsen-header{min-height:62px;padding-block:4px}.return-row{padding:4px 0 12px}}
+.return-row .project-return{background:#07382d;color:#fff;box-shadow:0 4px 12px #07382d26}
+.return-row .project-return:is(:hover,:focus-visible){background:#155744}
 #photo-view{background:transparent;border:none;padding:0;max-width:96vw;max-height:94dvh;margin:auto}
 #photo-view::backdrop{background:rgba(5,22,17,.9)}
 #photo-view img{display:block;width:auto;height:auto;max-width:94vw;max-height:90dvh;object-fit:contain}
 #photo-view button{position:absolute;right:8px;top:8px;width:44px;height:44px;border:none;background:#f7f4ee;color:#07382d;border-radius:50%;font:26px/1 sans-serif;cursor:pointer}
 body:has(#photo-view[open]){overflow:hidden}
 @media(max-width:680px){
-.watsen-paper main.project-story{width:calc(100% - 40px);padding:24px 0 40px}
+.watsen-paper main.project-story{width:calc(100% - 40px);padding:0 0 40px}
 .project-story h1{font-size:clamp(24px,6.7vw,33px);margin-bottom:10px}
 .project-meta{font-size:13px;gap:6px 16px;margin-bottom:20px}
 .project-story .detail-body{margin-top:20px}
@@ -45,7 +49,7 @@ body:has(#photo-view[open]){overflow:hidden}
 </style><style>@media(max-width:680px){
 .watsen-paper .watsen-header .watsen-nav{gap:0;justify-content:space-between;flex-wrap:wrap}
 .watsen-paper .watsen-header .watsen-nav a{padding:10px 3px}
-}</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main class="project-story"><a class="project-return" href="work.html#projects"><span aria-hidden="true">←</span> <span>Back to Projects</span></a><h1>Residential Garden — The Gap</h1>
+}</style></head><body><div class="watsen-paper"><div class="project-sticky"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><div class="return-row"><a class="project-return" href="work.html#projects"><span aria-hidden="true">←</span> <span>Back to Projects</span></a></div></div><main class="project-story"><h1>Residential Garden — The Gap</h1>
 <p class="project-meta"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>The Gap, QLD</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><time datetime="2026-11-12">Published 12 Nov 2026</time></span></p>
 <div class="project-photo-wall" aria-label="Project photographs">
 <button type="button" class="photo-tile" aria-haspopup="dialog"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Garden planting beside a decorative wall" loading="lazy"></button>
@@ -55,7 +59,7 @@ body:has(#photo-view[open]){overflow:hidden}
 </div>
 <div class="detail-body">
 <p class="project-notes">This project was a chance to refresh an established residential garden while learning more about the plants and the conditions around them. I spent time observing the existing growth, looking at the soil and considering how different heights and textures could work together. Preparing the soil and thinking carefully about plant placement reminded me how much a garden depends on understanding each plant and its surroundings. I enjoyed taking the time to observe before making changes, and the process gave me new things to notice and carry into future work.</p>
-<a class="project-return" href="work.html#projects"><span aria-hidden="true">←</span> <span>Back to Projects</span></a>
+
 </div>
 </main>
 <dialog id="photo-view" aria-label="Full photograph"><img alt=""><button type="button" aria-label="Close photograph">×</button></dialog>
