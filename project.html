@@ -12,32 +12,46 @@ body{background:#e8e5dd}
 @media(max-width:900px){.watsen-paper .watsen-header,.watsen-paper .page-intro,.watsen-paper main>.section,.watsen-paper .footer-inner,.watsen-paper .shell{width:min(calc(100% - 56px),1050px)}.watsen-paper .watsen-header .watsen-nav{gap:8px}.watsen-paper .watsen-header .watsen-nav a{padding:8px 7px}}
 @media(max-width:680px){.watsen-paper .watsen-header,.watsen-paper .page-intro,.watsen-paper main>.section,.watsen-paper .footer-inner,.watsen-paper .shell{width:calc(100% - 40px)}.watsen-paper .watsen-header .watsen-mark{width:54px;height:40px}.watsen-paper .watsen-header .watsen-brand{font-size:16px}.watsen-paper .watsen-header .watsen-nav{gap:10px}}
 </style><style id="watsen-project-photo-wall">
-.project-gallery-section{padding-top:36px;padding-bottom:88px}
-.project-gallery-heading{margin-bottom:22px}
-.project-gallery-heading .eyebrow{margin-bottom:10px}
-.gallery-title{margin:0;font:400 clamp(26px,2.8vw,34px)/1.2 "Playfair Display",Georgia,serif;letter-spacing:-.5px;color:#37372e}
-.project-photo-wall{height:auto;max-height:410px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));grid-auto-rows:180px;gap:10px;align-content:start;overflow-y:auto;overflow-x:hidden;padding:10px;background:#efebe3;border-radius:5px}
-.photo-tile{margin:0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:3px;background:#f7f4ee}
-.project-photo-wall .photo-tile img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;flex:0 1 auto;object-fit:contain;object-position:center;transform:none!important;transition:none}
-.project-photo-wall .photo-tile:hover img{transform:none!important}
-.detail-body{max-width:760px;margin:36px auto 0}
-.detail-body .project-notes{margin:0 0 22px;font-size:16px;line-height:1.9;color:#56564d;white-space:pre-line}
-@media(max-width:760px){.project-photo-wall{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));height:auto;max-height:410px;grid-auto-rows:165px;gap:9px}}
-@media(max-width:560px){.project-gallery-section{padding-top:26px;padding-bottom:60px}.project-photo-wall{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;max-height:410px;grid-auto-rows:150px;gap:8px;padding:8px}.detail-body{margin-top:28px}}
-</style><style id="project-simple-title-style">
-.watsen-paper .project-simple-intro{padding-top:58px;padding-bottom:34px;border-bottom:0}
-.project-simple-intro .page-title{max-width:1000px;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(44px,4.8vw,68px);font-weight:500;line-height:1.04;letter-spacing:-1.05px;color:#37372e}
-@media(max-width:680px){.watsen-paper .project-simple-intro{padding-top:40px;padding-bottom:26px}.project-simple-intro .page-title{font-size:clamp(38px,9vw,48px);letter-spacing:-.65px;line-height:1.06}}
-</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro project-simple-intro"><h1 class="page-title">Residential Garden — The Gap</h1></section><section class="shell section project-gallery-section">
-<div class="project-gallery-heading"><p class="eyebrow">Project archive</p><h2 class="gallery-title">A closer look</h2></div>
+.watsen-paper main.project-story{width:min(820px,calc(100% - 80px));margin:auto;padding:38px 0 64px}
+.project-story .eyebrow{margin:0 0 12px;color:#416052}
+.project-story h1{font:500 clamp(31px,4vw,44px)/1.12 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;margin:0 0 28px;color:#37372e;text-wrap:balance}
+.project-photo-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.project-story .photo-tile{display:block;width:100%;aspect-ratio:4/3;margin:0;padding:0;border:0;overflow:hidden;border-radius:5px;cursor:zoom-in;background:#eeeae1}
+.project-story .photo-tile img{display:block;width:100%;height:100%;object-fit:cover}
+.project-story .photo-tile:nth-child(2) img{object-position:50% 46%}
+.project-story .detail-body{width:100%;max-width:none;margin:28px 0 0}
+.project-story .project-notes{margin:0 0 20px;font-size:16px;line-height:1.8;color:#56564d}
+.project-story .text-arrow{margin-left:-14px}
+#photo-view{background:transparent;border:none;padding:0;max-width:96vw;max-height:94dvh;margin:auto}
+#photo-view::backdrop{background:rgba(5,22,17,.9)}
+#photo-view img{display:block;width:auto;height:auto;max-width:94vw;max-height:90dvh;object-fit:contain}
+#photo-view button{position:absolute;right:8px;top:8px;width:44px;height:44px;border:none;background:#f7f4ee;color:#07382d;border-radius:50%;font:26px/1 sans-serif;cursor:pointer}
+body:has(#photo-view[open]){overflow:hidden}
+@media(max-width:680px){
+.watsen-paper main.project-story{width:calc(100% - 40px);padding:24px 0 40px}
+.project-story h1{font-size:clamp(24px,6.7vw,33px);margin-bottom:20px}
+.project-story .detail-body{margin-top:20px}
+.project-story .project-notes{font-size:15px;line-height:1.75}
+}
+</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main class="project-story"><p class="eyebrow">Project archive</p><h1>Residential Garden — The Gap</h1>
 <div class="project-photo-wall" aria-label="Project photographs">
-<figure class="photo-tile"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Garden planting beside a decorative wall" loading="lazy"></figure>
-<figure class="photo-tile"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.30.jpeg" alt="Plant root ball and soil during preparation" loading="lazy"></figure>
-<figure class="photo-tile"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02%20(1).jpeg" alt="Agave in a terracotta pot" loading="lazy"></figure>
-<figure class="photo-tile"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.56.05.jpeg" alt="Mixed planting in a wide terracotta bowl" loading="lazy"></figure>
+<button type="button" class="photo-tile" aria-haspopup="dialog"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Garden planting beside a decorative wall" loading="lazy"></button>
+<button type="button" class="photo-tile" aria-haspopup="dialog"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.30.jpeg" alt="Plant root ball and soil during preparation" loading="lazy"></button>
+<button type="button" class="photo-tile" aria-haspopup="dialog"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02%20(1).jpeg" alt="Agave in a terracotta pot" loading="lazy"></button>
+<button type="button" class="photo-tile" aria-haspopup="dialog"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.56.05.jpeg" alt="Mixed planting in a wide terracotta bowl" loading="lazy"></button>
 </div>
 <div class="detail-body">
 <p class="project-notes">This project was a chance to refresh an established residential garden while learning more about the plants and the conditions around them. I spent time observing the existing growth, looking at the soil and considering how different heights and textures could work together. Preparing the soil and thinking carefully about plant placement reminded me how much a garden depends on understanding each plant and its surroundings. I enjoyed taking the time to observe before making changes, and the process gave me new things to notice and carry into future work.</p>
 <a class="text-arrow" href="work.html">← Back to Work</a>
 </div>
-</section></main><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer></div></body></html>
+</main>
+<dialog id="photo-view" aria-label="Full photograph"><img alt=""><button type="button" aria-label="Close photograph">×</button></dialog>
+<script>
+const photoView=document.getElementById('photo-view');
+document.querySelectorAll('.photo-tile').forEach(tile=>tile.onclick=()=>{
+ const original=tile.querySelector('img'),full=photoView.querySelector('img');
+ full.src=original.src;full.alt=original.alt;
+ photoView.showModal();
+});
+photoView.onclick=()=>photoView.close();
+</script><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer></div></body></html>
