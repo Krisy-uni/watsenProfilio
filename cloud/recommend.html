@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ee">
+  <title>Leave a Few Words — Watsen Space</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/site.css">
+  <style>
+    .leave-layout{display:grid;grid-template-columns:.82fr 1.18fr;gap:clamp(54px,9vw,130px);align-items:start;padding:54px 0 76px;min-height:520px}
+    .leave-intro{max-width:390px}.leave-intro h1{margin:0;font:400 clamp(42px,4.5vw,58px)/1.12 var(--serif);letter-spacing:-1.6px}
+    .leave-intro p:not(.eyebrow){margin:24px 0 0;color:#56564d;font-size:16px;line-height:1.9}
+    .leave-note{margin-top:38px!important;color:var(--muted)!important;font-size:12px!important;line-height:1.8!important}
+    .photo-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;height:104px;margin:25px 0;overflow:hidden}
+    .endorsement-paper .photo-strip img{width:100%;height:104px;aspect-ratio:auto;object-fit:cover;border-radius:3px}
+    .leave-form{max-width:620px;padding-top:4px}
+    .field{margin:0 0 27px}
+    .field label,.field>span{display:block;margin-bottom:10px;color:#56564d;font-size:13px}
+    .field input:not([type=checkbox]),.field textarea,.field select{display:block;width:100%;border:0;border-bottom:1px solid #c9c5bb;border-radius:0;padding:10px 0 13px;background:transparent;color:var(--ink);font:15px var(--sans)}
+    .field input::placeholder,.field textarea::placeholder{color:#a09d93}
+    .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--forest)}
+    .field textarea{min-height:112px;resize:vertical}
+    .field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#77766d 50%),linear-gradient(135deg,#77766d 50%,transparent 50%);background-position:calc(100% - 5px) 17px,100% 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+    .consent{display:flex;align-items:flex-start;gap:10px;margin:6px 0 25px;color:#66645b;font-size:12px;line-height:1.7}
+    .consent input{margin:3px 0 0;accent-color:var(--forest)}
+    .send{display:inline-flex;align-items:center;justify-content:center;gap:18px;margin-top:2px;padding:15px 22px;border:1px solid var(--forest);border-radius:2px;background:var(--forest);color:#fff;font:500 14px var(--sans);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.send:hover{background:#0b493b;border-color:#0b493b;transform:translateY(-1px)}.send:focus-visible{outline:2px solid var(--forest);outline-offset:4px}
+    .send span{font-size:20px;line-height:1}
+    .form-note{margin:20px 0 0;color:var(--muted);font-size:12px;line-height:1.8}
+    @media(max-width:760px){.leave-layout{grid-template-columns:1fr;gap:36px;padding:42px 0 60px;min-height:0}.leave-intro{max-width:560px}.photo-strip{height:82px;gap:5px}.endorsement-paper .photo-strip img{height:82px}.leave-form{padding:0}}
+  </style>
+<link rel="icon" type="image/svg+xml" href="assets/watsen-logo.svg"><style>.brand,.wordmark,.footer-brand,.footer-wordmark{display:inline-flex;align-items:center;gap:10px;font-family:"DM Sans",Arial,sans-serif;font-size:17px;font-weight:500;letter-spacing:.18em;white-space:nowrap}.watsen-mark{display:block;width:48px;height:36px;object-fit:contain;flex-shrink:0}.footer-brand .watsen-mark,.footer-wordmark .watsen-mark{filter:brightness(0) invert(1)}@media(max-width:680px){.brand,.wordmark{font-size:15px}.watsen-mark{width:40px;height:30px}}</style><link rel="stylesheet" href="styles/header.css"><style id="watsen-soft-corners">.send,.invite,.button,button:not(.watsen-nav button),input[type="submit"],input[type="button"]{border-radius:9px}.role{border-radius:6px}.field input:not([type="checkbox"]):not([type="radio"]),.field textarea,.field select{ /* retain existing underline-only form styling */ }</style><style id="endorsement-page-matching-frame">
+body{background:#e8e5dd}
+.endorsement-paper{max-width:1146px;margin:0 auto;background:#f7f4ee;min-height:100vh}
+.endorsement-paper .watsen-header,.endorsement-paper main>.shell,.endorsement-paper .footer-inner{width:min(calc(100% - 96px),1050px);margin-left:auto;margin-right:auto}
+.endorsement-paper .watsen-header .watsen-mark{width:72px;height:54px}
+.endorsement-paper .watsen-header .watsen-brand{font-size:19px}
+.endorsement-paper .watsen-header .watsen-nav{background:transparent;padding:0;gap:clamp(12px,1.8vw,26px);border-radius:0}
+.endorsement-paper .watsen-header .watsen-nav a{display:block;padding:9px 10px;color:#55764b;border-radius:9px;white-space:nowrap;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.endorsement-paper .watsen-header .watsen-nav a:hover,.endorsement-paper .watsen-header .watsen-nav a:focus-visible{background:#07382d;color:#f7f4ee;opacity:1;box-shadow:0 3px 8px #07382d26}
+.endorsement-paper .leave-layout{width:min(calc(100% - 96px),1050px);margin-left:auto;margin-right:auto}
+@media(max-width:900px){.endorsement-paper .watsen-header,.endorsement-paper main>.shell,.endorsement-paper .footer-inner,.endorsement-paper .leave-layout{width:min(calc(100% - 56px),1050px)}.endorsement-paper .watsen-header .watsen-nav{gap:8px}.endorsement-paper .watsen-header .watsen-nav a{padding:8px 7px}}
+@media(max-width:680px){.endorsement-paper .watsen-header,.endorsement-paper main>.shell,.endorsement-paper .footer-inner,.endorsement-paper .leave-layout{width:calc(100% - 40px)}.endorsement-paper .watsen-header .watsen-mark{width:54px;height:40px}.endorsement-paper .watsen-header .watsen-brand{font-size:16px}.endorsement-paper .watsen-header .watsen-nav{gap:10px}}
+</style><style id="homepage-matching-footer">
+.endorsement-paper .watsen-art-footer{padding:0;overflow:hidden;background:linear-gradient(to right,#013a2c 0%,#013a2c 40%,#013b2c 60%,#013b2c 100%);width:100%;max-width:none;margin:0;border:0;border-radius:0;position:relative}
+.endorsement-paper .watsen-art-footer img{display:block;width:auto;max-width:100%;height:auto;max-height:240px;object-fit:contain;object-position:center;margin:0 auto;border:0;border-radius:0;mask-image:linear-gradient(to right,transparent 0%,black 5%,black 95%,transparent 100%)}
+</style><link rel="stylesheet" href="styles/phone-navigation.css"></head>
+<body><div class="endorsement-paper">
+  <header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><script src="scripts/phone-navigation.js"></script>
+  <main class="shell">
+    <section class="leave-layout">
+      <div class="leave-intro">
+        <p class="eyebrow">A few words from you</p>
+        <h1>Leave a few words.</h1>
+        <p>If we’ve worked together, or you know me in another part of life, I’d be glad if you shared a little about your experience. A few honest words are more than enough.</p>
+        <p class="leave-note">Your words will be reviewed before they appear on the Endorsements page. Thank you for taking the time.</p>
+      </div>
+      <form class="leave-form" method="post" action="/api/endorsements">
+        <div class="field"><label for="name">Your name</label><input id="name" name="name" maxlength="80" required ></div>
+        <div class="field"><label for="relationship">Relationship</label><select id="relationship" name="relationship" required><option value="" selected disabled>Please choose</option><option>Client</option><option>Colleague</option><option>Friend</option><option>Former manager / supervisor</option><option>Collaborator</option><option>Other</option></select></div>
+        <div class="field"><label for="message">Your impression of me</label><textarea id="message" name="message" maxlength="2000" required ></textarea></div>
+        <label class="consent"><input type="checkbox" name="consent" required><span>I’m happy for my words to be reviewed and shared on this website.</span></label>
+        <button class="send" type="submit" disabled>Share a few words <span aria-hidden="true">→</span></button>
+      <p role="status" id="submission-status" aria-live="polite"></p>
+        <noscript>Please enable JavaScript to submit your feedback.</noscript>
+      </form>
+    </section>
+    <div class="photo-strip" aria-label="Garden and plant photographs">
+      <img src="https://images.unsplash.com/photo-1785178524271-e2f0b370b65b?auto=format&fit=crop&w=1400&q=85" alt="Mediterranean garden courtyard">
+      <img src="https://images.unsplash.com/photo-1760281448100-b9a015d57f22?auto=format&fit=crop&w=1200&q=85" alt="Olive trees and stone architecture in a Mediterranean courtyard">
+      <img src="https://images.unsplash.com/photo-1763114562972-ce2f8984cf45?auto=format&fit=crop&w=1200&q=85" alt="Mediterranean garden with stone architecture">
+    </div>
+  </main>
+  <footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer>
+</div><script defer src="endorsements.js"></script></body>
+</html>
