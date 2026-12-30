@@ -52,3 +52,13 @@ footer.footer.watsen-art-footer .garden-panel>img{
    font:400 min(2.9vw,12px)/1.45 "DM Sans",sans-serif;
  }
 }
+
+/* Shorter phone previews; keep full stories and note viewers unchanged. */
+@media(max-width:680px){
+ .watsen-paper main .work-intro-image{aspect-ratio:2.2/1;height:auto}
+ .watsen-paper main .work-intro-image>img{height:100%;aspect-ratio:auto;object-fit:cover}
+ .watsen-paper main .latest-grid .latest-item img.latest-image,
+ .watsen-paper main .journey-list .journey-row>img{
+   height:auto;aspect-ratio:16/9;object-fit:cover;
+ }
+}
