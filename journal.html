@@ -85,8 +85,19 @@ body:has(.note-view[open]){overflow:hidden}
 .journal-pages a:hover{background:#e4e8de}
 .journal-pages a[aria-current]{color:white;background:#07382d}
 #journal-list{scroll-margin-top:24px}
+</style><style>
+.note-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:0 0 24px;color:#07382d}
+.search-notes{display:flex;align-items:center;gap:12px;width:min(100%,420px);box-sizing:border-box;padding:0 16px;border:1px solid #bbbeb2;border-radius:24px}
+.search-notes:focus-within{border-color:#07382d;box-shadow:0 0 0 1px #07382d}
+.search-notes input{flex:1;min-width:0;height:44px;background:transparent;border:0;outline:0;font:400 16px "DM Sans",sans-serif;color:inherit}
+#note-count{font:400 14px "DM Sans",sans-serif;color:#60665b}
+.journey-list .journey-row:nth-child(odd) img{grid-column:1;grid-row:1}
 </style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html" aria-current="page">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro journal-intro"><div class="journal-intro-copy"><p class="eyebrow">Observations along the way</p><h1 class="page-title">Journal</h1><p class="intro-copy journal-quote"><span class="quote-mark quote-open" aria-hidden="true">“</span><span class="quote-text">A place to slow down and notice the details that shape a garden. I write about plants, soil, materials and the quiet changes that happen as a space grows — what thrives, what needs patience, and what I discover along the way. Each note is a small part of learning to see gardens more thoughtfully.</span><span class="quote-mark quote-close" aria-hidden="true">”</span></p></div><div class="journal-signature" aria-label="Signed by Watsen"><span class="signature-rule"></span><span class="signature-word">Watsen</span></div></section><section class="shell section journal-journeys">
-<div class="journey-list" id="journal-list">
+<div class="note-tools" id="journal-list">
+<label class="search-notes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+<input type="search" id="note-query" aria-label="Search journal" placeholder="Search journal…" autocomplete="off"></label>
+<span id="note-count" role="status"></span></div>
+<div class="journey-list">
 <a href="#journey-1" class="journey-row journey-image-left" aria-label="Read More — Container Planting">
 <img loading="lazy" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Agave growing in a terracotta pot among other container plants">
 <div class="journey-copy"><p class="journey-number">JOURNEY 01 · BRISBANE · 2026</p><h2>Container Planting</h2><p>Exploring form, structure and planting combinations through a collection of potted plants, with the agave as a strong architectural focal point.</p><span class="open-note">Read More →</span></div>
@@ -103,6 +114,10 @@ body:has(.note-view[open]){overflow:hidden}
 <img loading="lazy" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.56.05.jpeg" alt="A large terracotta bowl with a mixed garden planting and gravel">
 <div class="journey-copy"><p class="journey-number">JOURNEY 04 · BRISBANE · 2026</p><h2>Garden in a Bowl</h2><p>Bringing together silver foliage, architectural leaves and trailing plants in a terracotta container, with gravel adding texture to the setting.</p><span class="open-note">Read More →</span></div>
 </a>
+<a href="#journey-5" class="journey-row journey-image-left" aria-label="Read More — The Colour of Shade">
+<img loading="lazy" src="assets/mediterranean-courtyard-hero.jpg" alt="Olive trees and planting against warm courtyard stone">
+<div class="journey-copy"><p class="journey-number">JOURNEY 05 · DESIGN NOTE · 2026</p><h2>The Colour of Shade</h2><p>In this courtyard study, the first thing I notice is how cool the olive leaves look against the warm stone. Cover the stone with a hand and the silver in the leaves seems to fade. It makes me wonder how much of a plant’s colour comes from the company it keeps.</p><span class="open-note">Read More →</span></div>
+</a>
 </div>
 </section></main><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer></div><dialog class="note-view" aria-labelledby="note-title">
 <nav class="note-nav"><a href="#journal-list" autofocus>← Journal</a></nav>
@@ -116,12 +131,14 @@ body:has(.note-view[open]){overflow:hidden}
 <p>It would be interesting to photograph this corner again in the late afternoon, from exactly the same spot, and see where the shadows fall.</p>
 </template>
 <script>
-const notes = [...document.querySelectorAll('a.journey-row')];
+const allNotes = [...document.querySelectorAll('a.journey-row')];
 const viewer = document.querySelector('.note-view');
 const [back,prev,next] = viewer.querySelectorAll('a');
 const list = document.querySelector('.journey-list');
 const perPage=4;
-const pageCount=Math.ceil(notes.length/perPage);
+let notes=allNotes,pageCount;
+const search=document.querySelector('#note-query');
+const count=document.querySelector('#note-count');
 function currentPage(){
   const value=Number(new URLSearchParams(location.search).get('page'));
   return Number.isInteger(value)&&value>0 ? Math.min(value,pageCount)||1 : 1;
@@ -134,8 +151,14 @@ function pageUrl(page){
   return url.href;
 }
 function showPage(page){
+  document.querySelector('.journal-pages')?.remove();
+  const shown=notes.slice((page-1)*perPage,page*perPage);
+  shown.forEach((note,i)=>{
+    note.classList.toggle('journey-image-left',i%2===0);
+    note.classList.toggle('journey-image-right',i%2===1);
+  });
+  list.replaceChildren(...shown);
   if(pageCount<=1)return;
-  list.replaceChildren(...notes.slice((page-1)*perPage,page*perPage));
   const nav=document.createElement('nav');
   nav.className='journal-pages';
   nav.setAttribute('aria-label','Journal pages');
@@ -161,12 +184,33 @@ function showPage(page){
   if(page<pageCount)link(page+1,'→','Next page');
   list.after(nav);
 }
-showPage(currentPage());
+
 // Use the full entry for previews when it exists, without changing the dialog.
 for(const note of notes){
   const entry=document.getElementById(note.hash.slice(1)+'-body');
   if(entry)note.querySelector('h2 + p').textContent=entry.content.textContent.trim().replace(/\s+/g,' ');
 }
+function filterNotes(){
+  const terms=search.value.toLowerCase().trim().split(/\s+/);
+  notes=allNotes.filter(note=>{
+    const text=['.journey-number','h2','h2 + p'].map(s=>note.querySelector(s).textContent).join(' ').toLowerCase();
+    return terms.every(term=>text.includes(term));
+  });
+  pageCount=Math.ceil(notes.length/perPage);
+  count.textContent=notes.length ? notes.length+(notes.length===1?' note':' notes') : 'No notes found. Try another keyword.';
+  showPage(currentPage());
+}
+search.value=new URLSearchParams(location.search).get('q')||'';
+filterNotes();
+search.addEventListener('input',()=>{
+  const url=new URL(location.href);
+  url.hash='';
+  url.searchParams.delete('page');
+  if(search.value.trim())url.searchParams.set('q',search.value.trim());
+  else url.searchParams.delete('q');
+  history.replaceState(null,'',url);
+  filterNotes();
+});
 function renderNote(){
   const index=notes.findIndex(note=>note.hash===location.hash);
   if(index<0){if(viewer.open)viewer.close();return}
@@ -184,6 +228,7 @@ function renderNote(){
   const fullNote = document.getElementById(notes[index].hash.slice(1) + '-body');
   if(fullNote) body.querySelector('.journey-copy h2 + p').replaceWith(fullNote.content.cloneNode(true));
   body.querySelector('h2').id='note-title';
+  prev.style.display=next.style.display=notes.length===1?"none":"";
   prev.href=notes[(index+notes.length-1)%notes.length].hash;
   next.href=notes[(index+1)%notes.length].hash;
   if(!viewer.open)viewer.showModal();
