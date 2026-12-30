@@ -38,7 +38,7 @@ footer.footer.watsen-art-footer .garden-panel>img{
  .watsen-paper footer.watsen-art-footer{background:#013b2c;padding:24px 0 10px}
  footer.watsen-art-footer .garden-panel{width:100%;overflow:hidden;padding-top:94px}
  footer.footer.watsen-art-footer .garden-panel>img{
-   width:143%;max-width:none;height:auto;max-height:none;margin-left:-43%;
+   width:100%;max-width:none;height:auto;max-height:none;margin:0;transform:translateX(-15%);
    mask:linear-gradient(to right,transparent 30.2%,black 38% 95%,transparent);
  }
  footer.watsen-art-footer .garden-panel::after{width:122px;left:50%;transform:translateX(-50%);top:0;box-shadow:none}
