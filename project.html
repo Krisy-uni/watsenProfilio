@@ -15,7 +15,11 @@ body{background:#e8e5dd}
 .watsen-paper main.project-story{width:min(820px,calc(100% - 80px));margin:auto;padding:38px 0 64px}
 .project-story .eyebrow{margin:0 0 12px;color:#416052}
 .project-story h1{font:500 clamp(31px,4vw,44px)/1.12 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;margin:0 0 28px;color:#37372e;text-wrap:balance}
-.project-photo-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.project-story h1{margin-bottom:12px}
+.project-meta{display:flex;flex-wrap:wrap;gap:8px 22px;font:400 14px/1.5 "DM Sans",sans-serif;color:#52645a;margin:0 0 26px}
+.project-meta span{display:inline-flex;align-items:center;gap:6px}
+.project-meta svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.project-photo-wall{display:grid;grid-auto-flow:row;grid-auto-rows:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
 .project-story .photo-tile{display:block;width:100%;aspect-ratio:4/3;margin:0;padding:0;border:0;overflow:hidden;border-radius:5px;cursor:zoom-in;background:#eeeae1}
 .project-story .photo-tile img{display:block;width:100%;height:100%;object-fit:cover}
 .project-story .photo-tile:nth-child(2) img{object-position:50% 46%}
@@ -29,7 +33,8 @@ body{background:#e8e5dd}
 body:has(#photo-view[open]){overflow:hidden}
 @media(max-width:680px){
 .watsen-paper main.project-story{width:calc(100% - 40px);padding:24px 0 40px}
-.project-story h1{font-size:clamp(24px,6.7vw,33px);margin-bottom:20px}
+.project-story h1{font-size:clamp(24px,6.7vw,33px);margin-bottom:10px}
+.project-meta{font-size:13px;gap:6px 16px;margin-bottom:20px}
 .project-story .detail-body{margin-top:20px}
 .project-story .project-notes{font-size:15px;line-height:1.75}
 }
@@ -37,6 +42,7 @@ body:has(#photo-view[open]){overflow:hidden}
 .watsen-paper .watsen-header .watsen-nav{gap:0;justify-content:space-between;flex-wrap:wrap}
 .watsen-paper .watsen-header .watsen-nav a{padding:10px 3px}
 }</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main class="project-story"><p class="eyebrow">Project archive</p><h1>Residential Garden — The Gap</h1>
+<p class="project-meta"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>The Gap, QLD</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><time datetime="2026-11-12">Published 12 Nov 2026</time></span></p>
 <div class="project-photo-wall" aria-label="Project photographs">
 <button type="button" class="photo-tile" aria-haspopup="dialog"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Garden planting beside a decorative wall" loading="lazy"></button>
 <button type="button" class="photo-tile" aria-haspopup="dialog"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.30.jpeg" alt="Plant root ball and soil during preparation" loading="lazy"></button>
@@ -51,7 +57,9 @@ body:has(#photo-view[open]){overflow:hidden}
 <dialog id="photo-view" aria-label="Full photograph"><img alt=""><button type="button" aria-label="Close photograph">×</button></dialog>
 <script>
 const photoView=document.getElementById('photo-view');
-document.querySelectorAll('.photo-tile').forEach(tile=>tile.onclick=()=>{
+document.querySelector('.project-photo-wall').addEventListener('click',event=>{
+ const tile=event.target.closest('.photo-tile');
+ if(!tile)return;
  const original=tile.querySelector('img'),full=photoView.querySelector('img');
  full.src=original.src;full.alt=original.alt;
  photoView.showModal();
