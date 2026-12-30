@@ -138,7 +138,8 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       margin-left: 8%;
     }
-    .latest-item { display:block; color:inherit; text-decoration:none; }
+    .latest-item .latest-image { margin-top:auto; }
+    .latest-item { display:flex; flex-direction:column; color:inherit; text-decoration:none; }
     .latest-item:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
     .latest-item:focus-visible { outline:2px solid #07382d; outline-offset:4px; }
     .latest-item {
@@ -289,16 +290,11 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
       </div>
 
       <div class="latest-grid">
-        <a class="latest-item" href="journal.html" id="journal">
-          <p class="latest-date">18 NOV 2026</p>
-          <h3>Plant Note</h3>
-          <p class="latest-description">Understanding soil moisture in garden planting.</p>
-          <img
-            class="latest-image"
-            src="https://images.unsplash.com/photo-1760281448100-b9a015d57f22?auto=format&fit=crop&w=1200&q=85"
-            alt="Olive trees and stone architecture in a Mediterranean courtyard"
-            loading="lazy"
-          >
+        <a class="latest-item" href="journal.html#journey-1" id="journal">
+          <p class="latest-date">18 NOV 2026 · Plant Note</p>
+          <h3>Container Planting</h3>
+          <p class="latest-description">Exploring form, structure and planting combinations through a collection of potted plants, with the agave as a strong architectural focal point.</p>
+          <img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Agave growing in a terracotta pot among other container plants" loading="lazy">
         </a>
 
         <a class="latest-item" href="project.html">
