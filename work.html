@@ -65,10 +65,101 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
     
 .work-label{margin:0 0 26px;color:#07382d;font:500 clamp(20px,2.05vw,27px)/1.3 "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .latest-item .latest-image{height:auto;border-radius:3px}
-@media(min-width:681px){.latest-item + .latest-item::before{content:"";position:absolute;inset:0 auto 0 clamp(-30px,-2vw,-16px);width:1px;background:#ded9cf}}
+@media(min-width:681px){.latest-item:not(:nth-child(3n+1))::before{content:"";position:absolute;inset:0 auto 0 clamp(-30px,-2vw,-16px);width:1px;background:#ded9cf}}
 @media(max-width:680px){.latest-grid{margin:0;grid-template-columns:1fr;gap:30px}.latest-item{padding:0 0 28px;border-left:0;border-bottom:1px solid #ded9cf}.work-label{font-size:21px}}
-</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html" aria-current="page">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro work-intro"><div class="work-intro-copy"><p class="eyebrow">A collection of practice</p><h1 class="page-title">Work</h1><p class="intro-copy">A growing collection of gardens and outdoor spaces I have worked on. Each project is a chance to learn through making, observing and working with the character of a place.</p></div><div class="work-intro-image"><img src="https://images.unsplash.com/photo-1760281448100-b9a015d57f22?auto=format&fit=crop&w=1200&q=85" alt="Mediterranean limestone courtyard in Mdina, Malta, with olive tree and arched loggia"></div></section><section class="shell section"><h2 class="work-label">Selected Projects</h2><div class="latest-grid">
-<a class="latest-item" href="project.html"><p class="latest-date">The Gap, QLD · 2026</p><h3>Residential Garden — The Gap</h3><p class="latest-description">This project was a chance to refresh an established residential garden while learning more about the plants and the conditions around them. I spent time observing the existing growth, looking at the soil and considering how different heights and textures could work together. Preparing the soil and thinking carefully about plant placement reminded me how much a garden depends on understanding each plant and its surroundings. I enjoyed taking the time to observe before making changes, and the process gave me new things to notice and carry into future work.</p><span class="latest-action">View project <span aria-hidden="true">→</span></span><img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.56.05.jpeg" alt="Mixed planting in a wide terracotta bowl" loading="lazy"></a>
-<a class="latest-item" href="garden-in-progress.html"><p class="latest-date">The Gap, QLD · 2026</p><h3>A Garden in Progress</h3><p class="latest-description">A garden takes shape over time. This study looks at how a shaded passage can lead the eye towards a patch of light, and how planting can soften the edges of a path as it grows. The arch gives the passage its shape. Leaving the view through it open gives the next part of the garden room to surprise us.</p><span class="latest-action">View project <span aria-hidden="true">→</span></span><img class="latest-image" src="https://images.unsplash.com/photo-1763114562972-ce2f8984cf45?auto=format&fit=crop&w=1200&q=85" alt="A sunlit archway framing a shaded garden path"></a>
-<a class="latest-item" href="learning-from-the-site.html"><p class="latest-date">The Gap, QLD · 2026</p><h3>Learning from the Site</h3><p class="latest-description">The steps are a useful starting point for reading this garden. They show how the ground rises, where people walk and where plants have room to spread. Along the stone edge, low foliage can soften the line of the path while keeping each tread visible. Further back, taller plants can frame the way up.</p><span class="latest-action">View project <span aria-hidden="true">→</span></span><img class="latest-image" src="https://images.unsplash.com/photo-1770460063079-4849ef1b876e?auto=format&fit=crop&w=1200&q=85" alt="Stone steps bordered by layered garden planting"></a>
-</div></section></main><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer></div></body></html>
+</style><style>
+#projects{scroll-margin-top:24px}
+.work-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:26px}
+.work-heading .work-label{margin:0}
+.work-heading a,.work-search a,.work-pages a{color:#07382d;text-decoration:none;font:500 14px "DM Sans",sans-serif;padding:10px 0}
+.work-heading a:hover,.work-search a:hover{text-decoration:underline;text-underline-offset:4px}
+.work-search:not([hidden]){display:flex;gap:12px;align-items:center;margin-bottom:30px}
+.work-search input{flex:1;min-width:0;border:1px solid #bbbeb2;border-radius:24px;padding:0 18px;height:46px;font:400 16px "DM Sans",sans-serif;background:transparent;color:#07382d}
+.work-search button{cursor:pointer;border:0;border-radius:24px;background:#07382d;color:white;padding:0 22px;height:46px;font:500 15px "DM Sans",sans-serif}
+.work-search output{font-size:14px;color:#60665b}
+.work-pages:not(:empty){display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;margin-top:32px}
+.work-pages a{display:grid;place-items:center;min-width:42px;height:42px;padding:0;border-radius:50%}
+.work-pages a:hover{background:#e4e8de}
+.work-pages a[aria-current]{color:white;background:#07382d}
+.work-pages:empty{display:none}
+@media(min-width:681px){#projects .latest-grid{row-gap:48px}}
+@media(max-width:680px){.work-search:not([hidden]){gap:8px}.work-search input{padding:0 10px}.work-search button{padding:0 12px}.work-search output{font-size:12px}.work-heading .work-label{font-size:18px;letter-spacing:.08em}}
+</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html" aria-current="page">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro work-intro"><div class="work-intro-copy"><p class="eyebrow">A collection of practice</p><h1 class="page-title">Work</h1><p class="intro-copy">A growing collection of gardens and outdoor spaces I have worked on. Each project is a chance to learn through making, observing and working with the character of a place.</p></div><div class="work-intro-image"><img src="https://images.unsplash.com/photo-1760281448100-b9a015d57f22?auto=format&fit=crop&w=1200&q=85" alt="Mediterranean limestone courtyard in Mdina, Malta, with olive tree and arched loggia"></div></section><section class="shell section"><div id="projects"><div class="work-heading"><h2 class="work-label">Selected Projects</h2><a id="switch-view" href="work.html?view=all#projects">All Projects →</a></div>
+<form class="work-search" role="search" hidden>
+<input type="search" placeholder="Search projects…" aria-label="Search projects" name="q" enterkeyhint="search">
+<button type="submit">Search</button><output></output>
+</form>
+<p id="empty-projects" hidden>No projects found. Try a different keyword or clear your search.</p>
+<!-- Add cards here with data-date="YYYY-MM-DD" (or year only). Mark up to three with data-featured. -->
+<div class="latest-grid">
+<a class="latest-item" data-featured data-date="2026" href="project.html"><p class="latest-date">The Gap, QLD · 2026</p><h3>Residential Garden — The Gap</h3><p class="latest-description">This project was a chance to refresh an established residential garden while learning more about the plants and the conditions around them. I spent time observing the existing growth, looking at the soil and considering how different heights and textures could work together. Preparing the soil and thinking carefully about plant placement reminded me how much a garden depends on understanding each plant and its surroundings. I enjoyed taking the time to observe before making changes, and the process gave me new things to notice and carry into future work.</p><span class="latest-action">View project <span aria-hidden="true">→</span></span><img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.56.05.jpeg" alt="Mixed planting in a wide terracotta bowl" loading="lazy"></a>
+<a class="latest-item" data-featured data-date="2026" href="garden-in-progress.html"><p class="latest-date">The Gap, QLD · 2026</p><h3>A Garden in Progress</h3><p class="latest-description">A garden takes shape over time. This study looks at how a shaded passage can lead the eye towards a patch of light, and how planting can soften the edges of a path as it grows. The arch gives the passage its shape. Leaving the view through it open gives the next part of the garden room to surprise us.</p><span class="latest-action">View project <span aria-hidden="true">→</span></span><img class="latest-image" src="https://images.unsplash.com/photo-1763114562972-ce2f8984cf45?auto=format&fit=crop&w=1200&q=85" alt="A sunlit archway framing a shaded garden path"></a>
+<a class="latest-item" data-featured data-date="2026" href="learning-from-the-site.html"><p class="latest-date">The Gap, QLD · 2026</p><h3>Learning from the Site</h3><p class="latest-description">The steps are a useful starting point for reading this garden. They show how the ground rises, where people walk and where plants have room to spread. Along the stone edge, low foliage can soften the line of the path while keeping each tread visible. Further back, taller plants can frame the way up.</p><span class="latest-action">View project <span aria-hidden="true">→</span></span><img class="latest-image" src="https://images.unsplash.com/photo-1770460063079-4849ef1b876e?auto=format&fit=crop&w=1200&q=85" alt="Stone steps bordered by layered garden planting"></a>
+</div><nav class="work-pages" aria-label="Project pages"></nav></div></section></main><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer></div><script>
+function selectProjects(items,all,query,requested){
+  if(!all)return {cards:items.filter(i=>i.featured).slice(0,3),pages:1,page:1};
+  const terms=query.trim().toLowerCase().split(/\s+/);
+  const matches=items.filter(i=>terms.every(term=>i.text.includes(term))).sort((a,b)=>b.date.localeCompare(a.date));
+  const pages=Math.ceil(matches.length/6);
+  const page=Math.max(1,Math.min(pages,Number.isInteger(requested)?requested:1));
+  return {cards:matches.slice((page-1)*6,page*6),page,pages,total:matches.length};
+}
+const area=document.querySelector('#projects'), grid=area.querySelector('.latest-grid');
+const form=area.querySelector('form'), field=form.querySelector('input'), toggle=area.querySelector('#switch-view');
+const pages=area.querySelector('.work-pages');
+const items=Array.from(grid.children,card=>({
+  card,featured:card.hasAttribute('data-featured'),date:card.dataset.date||'',
+  text:Array.from(card.querySelectorAll('h3,.latest-description,.latest-date'),el=>el.textContent).join(' ').toLowerCase()
+}));
+function urlFor(all,q='',page=1){
+  const url=new URL('work.html',location.href);
+  if(all)url.searchParams.set('view','all');
+  if(q)url.searchParams.set('q',q);
+  if(page>1)url.searchParams.set('page',page);
+  url.hash='projects';
+  return url.href;
+}
+function render(){
+  const params=new URLSearchParams(location.search);
+  const all=params.get('view')==='all',q=all?params.get('q')||'':'';
+  const result=selectProjects(items,all,q,Number(params.get('page')));
+  area.querySelector('h2').textContent=all?'All Projects':'Selected Projects';
+  toggle.href=urlFor(!all);
+  toggle.textContent=all?'← Selected Projects':'All Projects →';
+  form.hidden=!all;
+  field.value=q;
+  form.querySelector('output').textContent=all?result.total+(result.total===1?' project':' projects'):'';
+  area.querySelector('#empty-projects').hidden=!!result.cards.length;
+  grid.replaceChildren(...result.cards.map(i=>i.card));
+  pages.replaceChildren();
+  if(result.pages<=1)return;
+  const link=(n,label,description)=>{
+    const a=document.createElement('a');
+    a.href=urlFor(true,q,n);a.textContent=label;
+    a.setAttribute('aria-label',description);
+    if(n===result.page)a.setAttribute('aria-current','page');
+    pages.append(a);
+  };
+  if(result.page>1)link(result.page-1,'←','Previous page');
+  let last=0;
+  for(let n=1;n<=result.pages;n++){
+    if(result.pages>5&&n!==1&&n!==result.pages&&Math.abs(n-result.page)>1)continue;
+    if(n>last+1)pages.append('…');
+    link(n,n,'Page '+n);last=n;
+  }
+  if(result.page<result.pages)link(result.page+1,'→','Next page');
+}
+function visit(url){
+  history.pushState(null,'',url);render();
+  area.scrollIntoView({block:'start'});
+}
+area.addEventListener('click',e=>{
+  const a=e.target.closest('#switch-view,.work-pages a');
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();visit(a.href);
+});
+form.onsubmit=e=>{e.preventDefault();visit(urlFor(true,field.value.trim()))};
+field.oninput=()=>{if(!field.value&&location.search.includes('q='))visit(urlFor(true))};
+window.addEventListener('popstate',render);
+render();
+</script></body></html>
