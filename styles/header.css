@@ -13,3 +13,7 @@
 
 /* Shared image ratio standard for pages using the global header stylesheet */
 main img:not(.watsen-mark){width:100%;height:auto;max-height:none;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+
+.watsen-header .watsen-brand img.space-logo{display:block;width:168px;height:auto;max-width:100%}
+.watsen-header .watsen-brand:has(.space-logo){mix-blend-mode:multiply;flex-shrink:0}
+@media(max-width:850px){.watsen-paper .watsen-header{flex-direction:column;align-items:flex-start;gap:12px;padding-block:16px}.watsen-header .watsen-brand img.space-logo{width:136px}.watsen-paper .watsen-header .watsen-nav{width:100%;overflow-x:auto}}
