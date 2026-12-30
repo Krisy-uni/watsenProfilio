@@ -84,6 +84,11 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
 .work-pages:empty{display:none}
 @media(min-width:681px){#projects .latest-grid{row-gap:48px}}
 @media(max-width:680px){.work-search:not([hidden]){gap:8px}.work-search input{padding:0 10px}.work-search button{padding:0 12px}.work-search output{font-size:12px}.work-heading .work-label{font-size:18px;letter-spacing:.08em}}
+</style><style>
+#projects > #switch-view{display:flex;align-items:center;justify-content:center;width:fit-content;margin:36px auto 0;padding:13px 25px;border-radius:9px;background:#07382d;color:#f7f4ee;font:500 15px/1.4 "DM Sans",sans-serif;text-decoration:none;box-shadow:0 5px 15px rgba(7,75,52,.26);transition:background .18s,box-shadow .18s}
+#projects > #switch-view:hover{background:#10503e;box-shadow:0 6px 18px rgba(7,75,52,.35)}
+#projects > #switch-view:focus-visible{outline:2px solid #07382d;outline-offset:4px}
+.section:has(#projects > #switch-view){padding-bottom:36px}
 </style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html" aria-current="page">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro work-intro"><div class="work-intro-copy"><p class="eyebrow">A collection of practice</p><h1 class="page-title">Work</h1><p class="intro-copy">A growing collection of gardens and outdoor spaces I have worked on. Each project is a chance to learn through making, observing and working with the character of a place.</p></div><div class="work-intro-image"><img src="https://images.unsplash.com/photo-1760281448100-b9a015d57f22?auto=format&fit=crop&w=1200&q=85" alt="Mediterranean limestone courtyard in Mdina, Malta, with olive tree and arched loggia"></div></section><section class="shell section"><div id="projects"><div class="work-heading"><h2 class="work-label">Selected Projects</h2><a id="switch-view" href="work.html?view=all#projects">All Projects →</a></div>
 <form class="work-search" role="search" hidden>
 <input type="search" placeholder="Search projects…" aria-label="Search projects" name="q" enterkeyhint="search">
@@ -129,6 +134,8 @@ function render(){
   const result=selectProjects(items,all,q,Number(params.get('page')));
   area.querySelector('h2').textContent=all?'All Projects':'Selected Projects';
   toggle.href=urlFor(!all);
+  if(all)area.querySelector('.work-heading').append(toggle);
+  else grid.after(toggle);
   toggle.textContent=all?'← Selected Projects':'All Projects →';
   form.hidden=!all;
   field.value=q;
