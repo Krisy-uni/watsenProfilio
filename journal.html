@@ -99,6 +99,10 @@ body:has(.note-view[open]){overflow:hidden}
 .note-tools button:hover{background:#185340}
 #note-count{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 @media(max-width:680px){.note-tools{gap:8px}.note-tools button{padding:0 12px}.note-tools .search-notes{gap:6px;padding:0 10px}#note-count{font-size:13px}}
+</style><style>
+.note-close{display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:transparent;color:#07382d;border-radius:50%;cursor:pointer}
+.note-close:hover,.note-close:focus-visible{background:#e4e8de}
+.note-close:focus-visible{outline:2px solid #07382d}
 </style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html" aria-current="page">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro journal-intro"><div class="journal-intro-copy"><p class="eyebrow">Observations along the way</p><h1 class="page-title">Journal</h1><p class="intro-copy journal-quote"><span class="quote-mark quote-open" aria-hidden="true">“</span><span class="quote-text">A place to slow down and notice the details that shape a garden. I write about plants, soil, materials and the quiet changes that happen as a space grows — what thrives, what needs patience, and what I discover along the way. Each note is a small part of learning to see gardens more thoughtfully.</span><span class="quote-mark quote-close" aria-hidden="true">”</span></p></div><div class="journal-signature" aria-label="Signed by Watsen"><span class="signature-rule"></span><span class="signature-word">Watsen</span></div></section><section class="shell section journal-journeys">
 <form class="note-tools" id="journal-list" role="search" action="journal.html#journal-list">
 <label class="search-notes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
@@ -127,7 +131,8 @@ body:has(.note-view[open]){overflow:hidden}
 </a>
 </div>
 </section></main><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer></div><dialog class="note-view" aria-labelledby="note-title">
-<nav class="note-nav"><a href="#journal-list" autofocus>← Journal</a></nav>
+<nav class="note-nav"><a href="#journal-list" autofocus>← Journal</a>
+<button type="button" class="note-close" aria-label="Close note" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></nav>
 <div class="note-photo"><div id="note-image"></div><a class="note-turn" aria-label="Previous" title="Previous"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><a class="note-turn" aria-label="Next" title="Next"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div>
 <div id="note-body" aria-live="polite"></div></dialog>
 <template id="journey-1-body">
@@ -272,6 +277,7 @@ function dismissNote(event){
   active?.scrollIntoView({block:'nearest'});
 }
 back.onclick=dismissNote;
+viewer.querySelector('.note-close').onclick=dismissNote;
 viewer.oncancel=dismissNote;
 viewer.onclick=event=>{
   if(event.target!==viewer)return;
