@@ -25,7 +25,11 @@ body{background:#e8e5dd}
 .project-story .photo-tile:nth-child(2) img{object-position:50% 46%}
 .project-story .detail-body{width:100%;max-width:none;margin:28px 0 0}
 .project-story .project-notes{margin:0 0 20px;font-size:16px;line-height:1.8;color:#56564d}
-.project-story .text-arrow{margin-left:-14px}
+.project-story .project-return{display:inline-flex;align-items:center;gap:9px;border:1px solid #07382d;border-radius:9px;color:#07382d;font:500 15px/1.3 "DM Sans",sans-serif;min-height:44px;box-sizing:border-box;padding:8px 16px;text-decoration:none;transition:background .18s,color .18s}
+.project-return span:first-child{font-size:20px}
+.project-story>.project-return{margin-bottom:20px}
+.project-story .detail-body .project-return,.project-story .project-return:is(:hover,:focus-visible){background:#07382d;color:#fff;box-shadow:0 4px 12px #07382d26}
+.project-story .detail-body .project-return:hover{background:#155744}
 #photo-view{background:transparent;border:none;padding:0;max-width:96vw;max-height:94dvh;margin:auto}
 #photo-view::backdrop{background:rgba(5,22,17,.9)}
 #photo-view img{display:block;width:auto;height:auto;max-width:94vw;max-height:90dvh;object-fit:contain}
@@ -41,7 +45,7 @@ body:has(#photo-view[open]){overflow:hidden}
 </style><style>@media(max-width:680px){
 .watsen-paper .watsen-header .watsen-nav{gap:0;justify-content:space-between;flex-wrap:wrap}
 .watsen-paper .watsen-header .watsen-nav a{padding:10px 3px}
-}</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main class="project-story"><p class="eyebrow">Project archive</p><h1>Residential Garden — The Gap</h1>
+}</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main class="project-story"><a class="project-return" href="work.html#projects"><span aria-hidden="true">←</span> <span>Back to Projects</span></a><h1>Residential Garden — The Gap</h1>
 <p class="project-meta"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>The Gap, QLD</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><time datetime="2026-11-12">Published 12 Nov 2026</time></span></p>
 <div class="project-photo-wall" aria-label="Project photographs">
 <button type="button" class="photo-tile" aria-haspopup="dialog"><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.55.02.jpeg" alt="Garden planting beside a decorative wall" loading="lazy"></button>
@@ -51,11 +55,29 @@ body:has(#photo-view[open]){overflow:hidden}
 </div>
 <div class="detail-body">
 <p class="project-notes">This project was a chance to refresh an established residential garden while learning more about the plants and the conditions around them. I spent time observing the existing growth, looking at the soil and considering how different heights and textures could work together. Preparing the soil and thinking carefully about plant placement reminded me how much a garden depends on understanding each plant and its surroundings. I enjoyed taking the time to observe before making changes, and the process gave me new things to notice and carry into future work.</p>
-<a class="text-arrow" href="work.html">← Back to Work</a>
+<a class="project-return" href="work.html#projects"><span aria-hidden="true">←</span> <span>Back to Projects</span></a>
 </div>
 </main>
 <dialog id="photo-view" aria-label="Full photograph"><img alt=""><button type="button" aria-label="Close photograph">×</button></dialog>
 <script>
+const nav=window.navigation;
+const previous=nav?.entries().find(entry=>entry.index===nav.currentEntry.index-1);
+const from=new URL(previous?.url||document.referrer||location.href);
+const fromWork=from.pathname==='/work.html';
+const fromHome=['/','/index.html'].includes(from.pathname);
+if(from.origin===location.origin && (fromWork||fromHome)){
+  const label=fromHome?'Back to Home':from.searchParams.has('q')?'Back to Search Results':from.searchParams.get('view')==='all'?'Back to All Projects':'Back to Selected Projects';
+  from.hash=fromHome?'work':'projects';
+  document.querySelectorAll('.project-return').forEach(link=>{
+    link.href=from.href;
+    link.lastElementChild.textContent=label;
+    link.addEventListener('click',event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!previous?.url)return;
+      event.preventDefault();
+      history.back();
+    });
+  });
+}
 const photoView=document.getElementById('photo-view');
 document.querySelector('.project-photo-wall').addEventListener('click',event=>{
  const tile=event.target.closest('.photo-tile');
