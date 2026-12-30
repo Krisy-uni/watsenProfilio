@@ -14,19 +14,166 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
 .watsen-paper .watsen-header .watsen-nav{background:transparent;padding:0;gap:clamp(12px,1.8vw,26px);border-radius:0}.watsen-paper .watsen-header .watsen-nav a{display:block;padding:9px 10px;color:#55764b;border-radius:9px;white-space:nowrap;transition:background .18s ease,color .18s ease,box-shadow .18s ease}.watsen-paper .watsen-header .watsen-nav a:hover,.watsen-paper .watsen-header .watsen-nav a:focus-visible{background:#07382d;color:#f7f4ee;opacity:1;box-shadow:0 3px 8px #07382d26}@media(max-width:900px){.watsen-paper .watsen-header .watsen-nav{gap:8px}.watsen-paper .watsen-header .watsen-nav a{padding:8px 7px}}@media(max-width:680px){.watsen-paper .watsen-header .watsen-nav{gap:10px}}
 .watsen-paper .watsen-art-footer{padding:0;overflow:hidden;background:linear-gradient(to right,#013a2c 0%,#013a2c 40%,#013b2c 60%,#013b2c 100%);width:100%;max-width:none;margin:0;border:0;border-radius:0;position:relative}.watsen-art-footer img{display:block;width:auto;max-width:100%;height:auto;max-height:240px;object-fit:contain;object-position:center;margin:0 auto;border:0;border-radius:0;mask-image:linear-gradient(to right,transparent 0%,black 5%,black 95%,transparent 100%)}
 .watsen-paper .shell,.watsen-paper .site-shell{width:min(calc(100% - 96px),1050px);margin-left:auto;margin-right:auto}@media(max-width:900px){.watsen-paper .shell,.watsen-paper .site-shell{width:min(calc(100% - 56px),1050px)}}@media(max-width:680px){.watsen-paper .shell,.watsen-paper .site-shell{width:calc(100% - 40px)}}</style><style id="watsen-soft-corners">.send,.invite,.button,button:not(.watsen-nav button),input[type="submit"],input[type="button"]{border-radius:9px}.role{border-radius:6px}.field input:not([type="checkbox"]):not([type="radio"]),.field textarea,.field select{ /* retain existing underline-only form styling */ }</style><style>
-.project-card {position:relative;scroll-margin-top:24px}
-.project-card:not(:target)>.text-arrow{position:static}
-.project-card:not(:target)>.text-arrow::after{content:"";position:absolute;inset:0;z-index:1}
-.project-card:not(:target):hover h2{text-decoration:underline;text-underline-offset:5px}
-.design-detail,.project-card:target>.text-arrow{display:none}
-.project-grid:has(.project-card:target){display:block}
-.project-grid:has(.project-card:target) .project-card:not(:target){display:none}
-.project-grid .project-card:target{display:block;max-width:820px;margin:auto;padding:0;border:none}
-.project-grid .project-card:target>img{width:100%;height:auto;max-height:60vh;aspect-ratio:auto;object-fit:contain;margin:20px auto}
-.project-card:target .design-detail{display:block;max-width:660px;margin:auto;line-height:1.8}
-.design-detail p{margin-bottom:18px}
-</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html" aria-current="page">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro work-intro"><div class="work-intro-copy"><p class="eyebrow">Design explorations</p><h1 class="page-title">Designs</h1><p class="intro-copy">A collection of landscape ideas explored and visualised with the help of AI tools. These studies explore planting, materials and atmosphere, bringing possible outdoor spaces to life.</p></div><div class="work-intro-image"><img src="assets/mediterranean-courtyard-hero.jpg" alt="Mediterranean-inspired garden with warm stone, olive trees and layered planting"></div></section><section class="shell section"><div class="section-head"><h2 class="section-title">Selected Designs</h2><span class="note">Design explorations · 2026 onwards</span></div><div class="project-grid" id="selected-designs">
-<article id="mediterranean-courtyard" class="project-card"><p class="meta">Courtyard · AI-assisted study</p><h2>Mediterranean Courtyard</h2><a class="text-arrow" href="#mediterranean-courtyard">View design →</a><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.44.13.jpeg" alt="Design study photograph 1"><div class="design-detail"><p>Warm stone and the silvery leaves of olive trees set the palette for this courtyard. Layers of lower planting soften the edges of the paving and frame the open space.</p><a href="#selected-designs" class="text-arrow">← All designs</a></div></article>
-<article id="seasonal-planting" class="project-card"><p class="meta">Planting · AI-assisted study</p><h2>Seasonal Planting</h2><a class="text-arrow" href="#seasonal-planting">View design →</a><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.44.13%20%281%29.jpeg" alt="Design study photograph 2"><div class="design-detail"><p>This planting study explores how a border can change through the seasons. Contrasting leaf shapes give the planting structure between periods of flowering.</p><a href="#selected-designs" class="text-arrow">← All designs</a></div></article>
-<article id="garden-living-space" class="project-card"><p class="meta">Outdoor living · AI-assisted study</p><h2>Garden Living Space</h2><a class="text-arrow" href="#garden-living-space">View design →</a><img src="assets/WhatsApp%20Image%202026-11-29%20at%2021.44.13%20%282%29.jpeg" alt="Design study photograph 3"><div class="design-detail"><p>This study explores how planting can frame a place to sit outdoors. The design balances an open centre with a more sheltered edge.</p><a href="#selected-designs" class="text-arrow">← All designs</a></div></article>
-</div></section></main><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Mediterranean garden-inspired illustration." width="1600" height="400"></div></footer></div></body></html>
+.latest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: clamp(32px, 4vw, 60px);
+    }
+    .latest-item h3, .latest-item .latest-description {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .latest-item h3 { -webkit-line-clamp:2; line-clamp:2; line-height:1.25; }
+    .latest-item .latest-description { -webkit-line-clamp:3; line-clamp:3; min-height:0; margin-bottom:12px; }
+    .latest-action { margin: auto 0 18px; font-size:14px; font-weight:500; color:#07382d; }
+    .latest-item:is(:hover,:focus-visible) .latest-action { text-decoration:underline; text-underline-offset:4px; }
+    .latest-item { display:flex; flex-direction:column; color:inherit; text-decoration:none; }
+    .latest-item:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
+    .latest-item:focus-visible { outline:2px solid #07382d; outline-offset:4px; }
+    .latest-item {
+      min-width: 0;
+      position: relative;
+    }
+    .latest-item:first-child { border-left: 0; }
+    .latest-date {
+      margin: 0 0 17px;
+      color: #77746d;
+      font-size: 11px;
+      letter-spacing: .13em;
+    }
+    .latest-item h3 {
+      margin: 0 0 10px;
+      font-family: "Playfair Display",Georgia,serif;
+      font-size: 24px;
+      font-weight: 400;
+    }
+    .latest-description {
+      min-height: 48px;
+      margin: 0 0 22px;
+      color: #5f5e55;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .latest-image {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    
+.work-label{margin:0 0 26px;color:#07382d;font:500 clamp(20px,2.05vw,27px)/1.3 "DM Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.latest-item .latest-image{height:auto;border-radius:3px}
+@media(min-width:681px){.latest-item:not(:nth-child(3n+1))::before{content:"";position:absolute;inset:0 auto 0 clamp(-30px,-2vw,-16px);width:1px;background:#ded9cf}}
+@media(max-width:680px){.latest-grid{margin:0;grid-template-columns:1fr;gap:30px}.latest-item{padding:0 0 28px;border-left:0;border-bottom:1px solid #ded9cf}.work-label{font-size:21px}}
+</style><style>
+#designs{scroll-margin-top:24px}
+.work-heading{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px 16px;margin-bottom:26px}
+.work-heading .work-label{margin:0}
+.work-heading a,.work-search a,.work-pages a{color:#07382d;text-decoration:none;font:500 14px "DM Sans",sans-serif;padding:10px 0}
+.work-heading a:hover,.work-search a:hover{text-decoration:underline;text-underline-offset:4px}
+.work-search:not([hidden]){display:flex;gap:12px;align-items:center;margin-bottom:30px}
+.work-search input{flex:1;min-width:0;border:1px solid #bbbeb2;border-radius:24px;padding:0 18px;height:46px;font:400 16px "DM Sans",sans-serif;background:transparent;color:#07382d}
+.work-search button{cursor:pointer;border:0;border-radius:24px;background:#07382d;color:white;padding:0 22px;height:46px;font:500 15px "DM Sans",sans-serif}
+.work-search output{font-size:14px;color:#60665b}
+.work-pages:not(:empty){display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;margin-top:32px}
+.work-pages a{display:grid;place-items:center;min-width:42px;height:42px;padding:0;border-radius:50%}
+.work-pages a:hover{background:#e4e8de}
+.work-pages a[aria-current]{color:white;background:#07382d}
+.work-pages:empty{display:none}
+@media(min-width:681px){#designs .latest-grid{row-gap:48px}}
+@media(max-width:680px){.work-search:not([hidden]){gap:8px}.work-search input{padding:0 10px}.work-search button{padding:0 12px}.work-search output{font-size:12px}.work-heading .work-label{font-size:18px;letter-spacing:.08em}}
+</style><style>
+.project-tabs{display:flex;gap:clamp(18px,3vw,42px);align-items:center;border-bottom:1px solid #dcd9d0;margin-bottom:28px}
+.project-tabs a{position:relative;display:flex;align-items:center;min-height:46px;padding:6px 0 12px;text-decoration:none;color:#737269;font:500 clamp(16px,1.7vw,22px)/1.3 "DM Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:color .18s}
+.project-tabs a[aria-current]{color:#07382d}
+.project-tabs a{isolation:isolate}
+.project-tabs a::before{content:"";position:absolute;inset:0 -12px 6px;border-radius:9px;z-index:-1;pointer-events:none;background:#07382d;opacity:0;transition:opacity .18s}
+.project-tabs a:is(:hover,:focus-visible){color:#f7f4ee}
+.project-tabs a:is(:hover,:focus-visible)::before{opacity:1}
+@media(max-width:560px){.project-tabs a::before{inset:3px -7px}}
+.project-tabs a[aria-current]::after{content:"";position:absolute;bottom:-1px;left:0;height:3px;width:48px;background:#07382d;border-radius:2px}
+.project-tabs a:focus-visible{outline:2px solid #07382d;outline-offset:3px}
+@media(max-width:560px){.project-tabs{justify-content:space-between;gap:8px;margin-bottom:22px}.project-tabs a{font-size:clamp(12px,3.55vw,16px);letter-spacing:.04em;padding:4px 0}}
+</style><script>const legacyDesigns={"#mediterranean-courtyard":"design-mediterranean-courtyard.html","#seasonal-planting":"design-seasonal-planting.html","#garden-living-space":"design-garden-living-space.html"};if(legacyDesigns[location.hash])location.replace(legacyDesigns[location.hash]);</script></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html">Journal</a><a href="concepts.html" aria-current="page">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro work-intro"><div class="work-intro-copy"><p class="eyebrow">Design explorations</p><h1 class="page-title">Designs</h1><p class="intro-copy">A collection of landscape ideas explored and visualised with the help of AI tools. These studies explore planting, materials and atmosphere, bringing possible outdoor spaces to life.</p></div><div class="work-intro-image"><img src="assets/mediterranean-courtyard-hero.jpg" alt="Mediterranean-inspired garden with warm stone, olive trees and layered planting"></div></section><section class="shell section"><div id="designs"><nav class="project-tabs" aria-label="Design views"><a href="concepts.html#designs" aria-current="page">Selected Designs</a><a href="concepts.html?view=all#designs">All Designs</a></nav>
+<form class="work-search" role="search" hidden>
+<input type="search" placeholder="Search designs…" aria-label="Search designs" name="q" enterkeyhint="search">
+<button type="submit">Search</button><output></output>
+</form>
+<p id="empty-designs" hidden>No designs found. Try a different keyword or clear your search.</p>
+<!-- Add cards here with data-date="YYYY-MM-DD" (or year only). Mark up to three with data-featured. -->
+<div class="latest-grid">
+<a class="latest-item" data-featured href="design-mediterranean-courtyard.html"><p class="latest-date">Courtyard · AI-assisted study</p><h3>Mediterranean Courtyard</h3><p class="latest-description">Warm stone and the silvery leaves of olive trees set the palette for this courtyard. Layers of lower planting soften the edges of the paving and frame the open space.</p><span class="latest-action">View design <span aria-hidden="true">→</span></span><img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.44.13.jpeg" alt="Mediterranean Courtyard — AI-assisted design study" loading="lazy"></a>
+<a class="latest-item" data-featured href="design-seasonal-planting.html"><p class="latest-date">Planting · AI-assisted study</p><h3>Seasonal Planting</h3><p class="latest-description">This planting study explores how a border can change through the seasons. Contrasting leaf shapes give the planting structure between periods of flowering.</p><span class="latest-action">View design <span aria-hidden="true">→</span></span><img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.44.13%20%281%29.jpeg" alt="Seasonal Planting — AI-assisted design study" loading="lazy"></a>
+<a class="latest-item" data-featured href="design-garden-living-space.html"><p class="latest-date">Outdoor living · AI-assisted study</p><h3>Garden Living Space</h3><p class="latest-description">This study explores how planting can frame a place to sit outdoors. The design balances an open centre with a more sheltered edge.</p><span class="latest-action">View design <span aria-hidden="true">→</span></span><img class="latest-image" src="assets/WhatsApp%20Image%202026-11-29%20at%2021.44.13%20%282%29.jpeg" alt="Garden Living Space — AI-assisted design study" loading="lazy"></a>
+</div><nav class="work-pages" aria-label="Design pages"></nav></div></section></main><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer></div><script>
+function selectDesigns(items,all,query,requested){
+  if(!all)return {cards:items.filter(i=>i.featured).slice(0,3),pages:1,page:1};
+  const terms=query.trim().toLowerCase().split(/\s+/);
+  const matches=items.filter(i=>terms.every(term=>i.text.includes(term))).sort((a,b)=>b.date.localeCompare(a.date));
+  const pages=Math.ceil(matches.length/6);
+  const page=Math.max(1,Math.min(pages,Number.isInteger(requested)?requested:1));
+  return {cards:matches.slice((page-1)*6,page*6),page,pages,total:matches.length};
+}
+const area=document.querySelector('#designs'), grid=area.querySelector('.latest-grid');
+const form=area.querySelector('form'), field=form.querySelector('input'), tabs=area.querySelectorAll('.project-tabs a');
+const pages=area.querySelector('.work-pages');
+const items=Array.from(grid.children,card=>({
+  card,featured:card.hasAttribute('data-featured'),date:card.dataset.date||'',
+  text:Array.from(card.querySelectorAll('h3,.latest-description,.latest-date'),el=>el.textContent).join(' ').toLowerCase()
+}));
+function urlFor(all,q='',page=1){
+  const url=new URL('concepts.html',location.href);
+  if(all)url.searchParams.set('view','all');
+  if(q)url.searchParams.set('q',q);
+  if(page>1)url.searchParams.set('page',page);
+  url.hash='designs';
+  return url.href;
+}
+function render(){
+  const params=new URLSearchParams(location.search);
+  const all=params.get('view')==='all',q=all?params.get('q')||'':'';
+  const result=selectDesigns(items,all,q,Number(params.get('page')));
+  tabs.forEach((tab,i)=>{
+    if(i===Number(all))tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  });
+  form.hidden=!all;
+  field.value=q;
+  form.querySelector('output').textContent=all?result.total+(result.total===1?' design':' designs'):'';
+  area.querySelector('#empty-designs').hidden=!!result.cards.length;
+  grid.replaceChildren(...result.cards.map(i=>i.card));
+  pages.replaceChildren();
+  if(result.pages<=1)return;
+  const link=(n,label,description)=>{
+    const a=document.createElement('a');
+    a.href=urlFor(true,q,n);a.textContent=label;
+    a.setAttribute('aria-label',description);
+    if(n===result.page)a.setAttribute('aria-current','page');
+    pages.append(a);
+  };
+  if(result.page>1)link(result.page-1,'←','Previous page');
+  let last=0;
+  for(let n=1;n<=result.pages;n++){
+    if(result.pages>5&&n!==1&&n!==result.pages&&Math.abs(n-result.page)>1)continue;
+    if(n>last+1)pages.append('…');
+    link(n,n,'Page '+n);last=n;
+  }
+  if(result.page<result.pages)link(result.page+1,'→','Next page');
+}
+function visit(url,scroll=true){
+  history.pushState(null,'',url);render();
+  if(scroll)area.scrollIntoView({block:'start'});
+}
+area.addEventListener('click',e=>{
+  const a=e.target.closest('.project-tabs a,.work-pages a');
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();
+  if(!a.hasAttribute('aria-current'))visit(a.href,!a.closest('.project-tabs'));
+});
+form.onsubmit=e=>{e.preventDefault();visit(urlFor(true,field.value.trim()))};
+field.oninput=()=>{if(!field.value&&location.search.includes('q='))visit(urlFor(true))};
+window.addEventListener('popstate',render);
+render();
+</script></body></html>
