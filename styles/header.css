@@ -22,12 +22,13 @@ main img:not(.watsen-mark){width:100%;height:auto;max-height:none;aspect-ratio:4
 .watsen-art-footer .garden-panel{position:relative;width:fit-content;max-width:100%;margin:auto}
 .watsen-art-footer .garden-panel>img{
   mask:linear-gradient(to right,transparent,black 5% 95%,transparent),
-       linear-gradient(black,black) 6% 41% / 24% 20% no-repeat;
-  mask-composite:subtract;
+       linear-gradient(to right,transparent 3%,black 5.8% 28%,transparent 31%),
+       linear-gradient(transparent 28%,black 32% 49%,transparent 53%);
+  mask-composite:subtract,intersect;
 }
 .watsen-art-footer .garden-panel::after{
   content:"";position:absolute;left:6.5%;top:24%;width:20%;aspect-ratio:672/272;
   background:url("../assets/watsen-space.png") center/contain no-repeat;
-  filter:grayscale(1) contrast(1.65) invert(1) sepia(.32) brightness(.92);
+  filter:grayscale(1) contrast(1.65) invert(1) brightness(.70) sepia(.72);
   mix-blend-mode:screen;pointer-events:none;
 }
