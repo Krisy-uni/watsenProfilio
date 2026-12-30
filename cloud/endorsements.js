@@ -3,12 +3,28 @@
   const form=document.querySelector('.leave-form');
   if(form){
     const button=form.querySelector('.send'),status=document.getElementById('submission-status');
-    button.disabled=false;
+    fetch('/api/verification').then(r=>r.json()).then(({key})=>{
+      if(!key){button.disabled=false;return}
+      const widget=document.createElement('div')
+      widget.className='cf-turnstile'
+      widget.dataset.sitekey=key
+      widget.dataset.action='endorsement'
+      widget.dataset.size='flexible'
+      widget.dataset.callback='verified'
+      widget.dataset.expiredCallback='expired'
+      window.verified=()=>{button.disabled=false;status.textContent=''}
+      window.expired=()=>{button.disabled=true}
+      button.before(widget)
+      const script=document.createElement('script')
+      script.src='https://challenges.cloudflare.com/turnstile/v0/api.js'
+      script.onerror=()=>{status.textContent='Verification unavailable. Please reload.'}
+      document.head.append(script)
+    }).catch(()=>{status.textContent='Please reload to start verification.'})
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       if(button.disabled||!form.reportValidity())return;
       const data=new FormData(form);
-      const body={name:data.get('name').trim(),relationship:data.get('relationship'),message:data.get('message').trim(),consent:form.elements.consent.checked};
+      const body={token:data.get('cf-turnstile-response'),name:data.get('name').trim(),relationship:data.get('relationship'),message:data.get('message').trim(),consent:form.elements.consent.checked};
       if(!body.name||!body.message){status.textContent='Please enter your name and message.';return}
       status.textContent='Sending…';
       button.disabled=true;
@@ -21,7 +37,7 @@
         }
         status.textContent=response.status===429?'Please wait a minute and try again.':response.status===400?'Please check your name, relationship and message.':'Unable to confirm receipt. Please try again later.';
       }catch{status.textContent='Unable to confirm receipt. Please check your connection and try again.'}
-      finally{button.disabled=false}
+      finally{if(window.turnstile){button.disabled=true;window.turnstile.reset()}else button.disabled=false}
     });
   }
   const list=document.querySelector('.endorsement-list');

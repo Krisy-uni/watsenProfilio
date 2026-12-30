@@ -66,7 +66,7 @@ async function list(review=false){
   }else{
    item.textContent=(row.published?'已发布':'草稿')+' · '+row.day+' · '+row.kind+'\\n'+(row.title||row.zh.slice(0,30))+'\\n'
    button(item,'编辑',()=>edit(row))
-   button(item,'删除',async()=>{if(confirm('确定删除这篇内容？')){await call('delete',{id:row.id});await list()}})
+   button(item,'删除',async()=>{if(confirm('移入回收站并下架？30 天内可恢复为草稿。')){await call('delete',{id:row.id});await list()}})
   }
  }
  if(!panel.children.length)panel.textContent=review?'暂无评价':'暂无后台创建的内容'
@@ -76,13 +76,16 @@ $('#upload').onchange=action(async()=>{
  for(const [i,file] of queue.entries()){
   if(file.size>20000000)throw Error('单张照片需在 20 MB 以内')
   statusLine.textContent='上传中 '+(i+1)+' / '+queue.length
-  photos.push((await call('upload',file,true)).id);thumbs()
+  const uploaded=await call('upload',file,true)
+  photos.push(uploaded.id);thumbs()
+  if(uploaded.warning){statusLine.textContent='空间接近或超过 8 GB，已暂停本批上传，请保存文章并检查照片。';return}
  }
  statusLine.textContent='已上传 '+queue.length+' 张，记得保存草稿或发布'
 })
 $('#translate').onclick=action(async()=>{
  const zh=fields.zh.value,old=fields.body.value
  if(!zh.trim())throw Error('请先输入中文')
+ if(!confirm('中文原稿将发送至 Google Gemini。请先移除客户姓名、门牌、联系方式等私人资料。继续翻译？'))return
  const result=await call('translate',{zh})
  if(zh!==fields.zh.value)throw Error('原稿有变化，请重新翻译')
  if(!fields.body.value||confirm('替换现有英文正文？'))fields.body.value=result.body
@@ -100,5 +103,26 @@ async function save(published){
 }
 $('#draft').onclick=action(()=>save(false));$('#publish').onclick=action(()=>save(true))
 $('#new').onclick=action(()=>edit());$('#reviews').onclick=action(()=>list(true));$('#list').onclick=action(()=>list())
+for(const [path,label] of [['history','回收站与版本'],['events','操作记录'],['storage','照片空间']]){
+ button($('nav'),label,async()=>{
+  const data=await call(path)
+  form.hidden=true;$('#sample').hidden=true;panel.replaceChildren()
+  if(path==='storage'){
+   panel.textContent='已用 '+(data.total/1e9).toFixed(3)+' GB · 9 GB 暂停上传 · '+data.unused.length+' 张照片未关联文章或近期版本。仅预览前 30 张，原图保留。'
+   for(const k of data.unused.slice(0,30)){const item=document.createElement('article');item.append(photo(k));panel.append(item)}
+   return
+  }
+  panel.textContent=path==='history'?'近 30 天 · 最近 500 条 · 恢复时新建草稿，保留现有文章。':'最近 100 条 · 布里斯班时间'
+  for(const row of data){
+   const item=document.createElement('article');panel.append(item)
+   item.textContent=new Date(row.stamp.replace(' ','T')+'Z').toLocaleString('zh-CN',{timeZone:'Australia/Brisbane'})+' · '
+   if(path==='events')item.append(row.actor+' · '+row.action+' · '+row.target)
+   else{
+    item.append((row.action==='delete'?'回收站':'旧版本')+' · '+(row.title||'未命名')+' ')
+    button(item,'恢复为草稿',async()=>{await call('restore',{v:row.v});await list();statusLine.textContent='已恢复为新草稿'})
+   }
+  }
+ })
+}
 action(()=>list())()
 </script></html>`

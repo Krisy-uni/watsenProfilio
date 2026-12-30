@@ -1,5 +1,6 @@
 import handler from './worker.js'
-export default { async fetch(req,env){
+import {scheduled} from './safety.js'
+export default {scheduled, async fetch(req,env){
  const url=new URL(req.url)
  if(url.pathname==='/')return Response.redirect(url.origin+'/admin',302)
  if(!url.pathname.startsWith('/admin'))return new Response(null,{status:404})

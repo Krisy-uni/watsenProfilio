@@ -6,7 +6,7 @@ import {api,publicPage} from './site.js'
 import admin from './admin.js'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync('migrations/0001.sql','utf8'))
-const e={LIMIT:{limit:async()=>({success:true})},DB:{prepare(q){
+const e={LIMIT:{limit:async()=>({success:true})},DB:{async batch(stmts){return stmts.map(s=>s.run())},prepare(q){
  const st=db.prepare(q)
  return {args:[],bind(...v){this.args=v;return this},run(){return st.run(...this.args)},all(){return {results:st.all(...this.args)}},first(){return st.get(...this.args)}}
 }},ASSETS:{fetch:url=>new Response(readFileSync('..'+new URL(url).pathname,'utf8'))}}
@@ -61,11 +61,11 @@ test('only reserved sample rows receive sample metadata',async()=>{
 })
 test('mock photo storage preserves original, gates preview until published, withdraws access',async()=>{
  const objects=new Map()
- const photos={put:async(k,v)=>objects.set(k,await new Response(v).text()),get:async k=>objects.has(k)?{body:objects.get(k)}:null,delete:async k=>objects.delete(k)}
+ const photos={list:async()=>({objects:[]}),put:async(k,v)=>objects.set(k,await new Response(v).text()),get:async k=>objects.has(k)?{body:objects.get(k)}:null,delete:async k=>objects.delete(k)}
  const env={...e,PHOTOS:photos,IMAGES:{input:body=>({output:async opts=>{
   assert.equal(body,'original')
   assert.equal(opts.format,'image/webp')
-  return {response:()=>new Response('converted',{headers:{'Content-Type':opts.format}})}
+  return {response:()=>new Response(Buffer.from('UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoCAAIAAgA0JaACdLoB+AADsAD+8MQL/yC5YXXI1/8gP+QH/ID/+PIAAAA=','base64'),{headers:{'Content-Type':opts.format}})}
  }})}}
  const upload=new Request('https://test.local/admin/upload',{method:'POST',body:'original',headers:{'Content-Length':'8'}})
  const {id}=await (await api(upload,env)).json()
@@ -74,7 +74,7 @@ test('mock photo storage preserves original, gates preview until published, with
  assert.equal((await image()).status,404)
  const row={kind:'work',zh:'原稿',title:'Example',body:'Test',location:'Brisbane',day:'2026-12-30',photos:[id],published:true}
  const post=await (await api(request('/admin/save',row),env)).json()
- assert.equal(await (await image()).text(),'converted')
+ assert.equal(await (await image()).text().then(x=>x.slice(0,4)),'RIFF')
  await api(request('/admin/save',{...row,id:post.id,published:false}),env)
  assert.equal((await image()).status,404)
 })
@@ -83,4 +83,38 @@ test('admin service blocks absent config and unauthenticated access and has no p
  assert.equal((await adminHandler.fetch(request('/admin'),{})).status,403)
  assert.equal((await adminHandler.fetch(request('/admin/list'),{ADMIN_CONFIG:JSON.stringify({team:'example',aud:'sample',emails:['a@example.com','b@example.com']})})).status,403)
  assert.equal((await adminHandler.fetch(request('/api/endorsements'),{})).status,404)
+})
+import {publicWebP} from './privacy.js'
+test('private metadata removed, corrupt images rejected',()=>{
+ const original=Buffer.from('UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoCAAIAAgA0JaACdLoB+AADsAD+8MQL/yC5YXXI1/8gP+QH/ID/+PIAAAA=','base64')
+ const data=Buffer.concat([original,Buffer.from('EXIF'),Buffer.from([4,0,0,0]),Buffer.from('GPS!')])
+ data.writeUInt32LE(data.length-8,4)
+ assert.deepEqual(Buffer.from(publicWebP(Uint8Array.from(data).buffer)),original)
+ assert.throws(()=>publicWebP(new ArrayBuffer(8)))
+})
+test('recover as separate unpublished draft and expire versions',async()=>{
+ const [v]=await call('/admin/history')
+ const {id}=await (await api(request('/admin/restore',{v:v.v}),{...e,PHOTOS:{}})).json()
+ assert.equal(db.prepare('SELECT published FROM posts WHERE id=?').get(id).published,0)
+ assert.equal((await call('/admin/events'))[0].action,'restore')
+ db.exec("UPDATE history SET stamp=datetime('now','-31 days')")
+ assert.equal((await api(request('/admin/restore',{v:v.v}),e)).status,404)
+})
+test('storage and daily limit stop writes',async()=>{
+ const env={...e,PHOTOS:{list:async()=>({objects:[{key:'a',size:8999999999}]})},IMAGES:{}}
+ const send=()=>api(request('/admin/upload',{}),env)
+ assert.equal((await send()).status,413)
+ for(let i=0;i<50;i++)db.exec("INSERT INTO events(action) VALUES('upload')")
+ assert.equal((await send()).status,429)
+})
+test('configured verification rejects missing token before saving',async()=>{
+ const r=await api(request('/api/endorsements',{consent:true,name:'A',relationship:'Friend',message:'hi'}),{...e,TURNSTILE_SECRET:'mock'})
+ assert.equal(r.status,403)
+})
+import {scheduled} from './safety.js'
+test('daily private backup contains posts and reviews only',async()=>{
+ let backup
+ await scheduled({}, {DB:{prepare:e.DB.prepare,async batch(s){return s.map(st=>st.all())}},PHOTOS:{list:async()=>({objects:[]}),put:async(k,b)=>{assert.match(k,/^backups\/[0-6]\.json$/);backup=JSON.parse(new TextDecoder().decode(b))}}})
+ assert.deepEqual(Object.keys(backup),['created','posts','reviews'])
+ assert.ok(backup.posts.length)
 })

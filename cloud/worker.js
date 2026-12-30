@@ -13,14 +13,16 @@ async function authenticated(req,e){
   const {payload}=await jwtVerify(req.headers.get('Cf-Access-Jwt-Assertion')||'',keys,
    {issuer:iss,audience:e.AUD,algorithms:['RS256'],requiredClaims:['exp','email']})
   const emails=Array.isArray(e.ADMIN_EMAIL)?e.ADMIN_EMAIL:[e.ADMIN_EMAIL]
-  return emails.some(email=>email.trim().toLowerCase()===payload.email.trim().toLowerCase())
+  return emails.find(email=>email.trim().toLowerCase()===payload.email.trim().toLowerCase())
  }catch{return false}
 }
 export default {async fetch(req,e){
  try{
   const u=new URL(req.url),p=u.pathname
   if(p.startsWith('/admin')){
-   if(!await authenticated(req,e))return new Response('Access required',{status:403})
+   const actor=await authenticated(req,e)
+   if(!actor)return new Response('Access required',{status:403})
+   e={...e,actor}
    if(req.method!=='GET'&&(req.headers.get('Origin')!==u.origin||req.headers.get('X-Watsen')!=='1'))return new Response(null,{status:403})
    if(p==='/admin')return new Response(admin,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','X-Frame-Options':'DENY'}})
   }
