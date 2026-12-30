@@ -53,12 +53,32 @@ footer.footer.watsen-art-footer .garden-panel>img{
  }
 }
 
-/* Shorter phone previews; keep full stories and note viewers unchanged. */
+/* Mobile photos: fit the complete frame within the reading layout. */
 @media(max-width:680px){
- .watsen-paper main .work-intro-image{aspect-ratio:2.2/1;height:auto}
- .watsen-paper main .work-intro-image>img{height:100%;aspect-ratio:auto;object-fit:cover}
- .watsen-paper main .latest-grid .latest-item img.latest-image,
- .watsen-paper main .journey-list .journey-row>img{
-   height:auto;aspect-ratio:16/9;object-fit:cover;
+ .watsen-paper main img:not(.watsen-mark),
+ .watsen-paper .photo-strip img,
+ .watsen-paper .note-view img,
+ .watsen-paper #photo-view img{
+   object-fit:contain!important;
+   object-position:center!important;
+   image-orientation:from-image;
+   border-radius:0;
  }
+ .watsen-paper main .work-intro-image,
+ .watsen-paper main .project-story .photo-tile,
+ .watsen-paper main.project-story .photo-tile{
+   aspect-ratio:auto;height:auto;background:transparent;border-radius:0;align-self:center;
+ }
+ .watsen-paper main .work-intro-image>img,
+ .watsen-paper main .hero img.hero-image,
+ .watsen-paper main .latest-grid .latest-item img.latest-image,
+ .watsen-paper main .journey-row>img{
+   display:block;aspect-ratio:auto;width:100%;height:auto;
+   max-height:min(51vw,250px);margin-inline:auto;
+ }
+ .watsen-paper main .work-intro-image>img{max-height:min(41vw,210px)}
+ .watsen-paper .project-story .photo-tile>img{
+   aspect-ratio:auto;width:100%;height:auto;max-height:55vw;
+ }
+ .watsen-paper .note-view img,.watsen-paper #photo-view img{aspect-ratio:auto}
 }
