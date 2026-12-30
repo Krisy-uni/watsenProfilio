@@ -85,19 +85,13 @@ body{background:#e8e5dd}.watsen-paper{max-width:1146px;margin:0 auto;background:
 @media(min-width:681px){#projects .latest-grid{row-gap:48px}}
 @media(max-width:680px){.work-search:not([hidden]){gap:8px}.work-search input{padding:0 10px}.work-search button{padding:0 12px}.work-search output{font-size:12px}.work-heading .work-label{font-size:18px;letter-spacing:.08em}}
 </style><style>
-#projects > #switch-view{display:flex;align-items:center;justify-content:center;width:fit-content;margin:36px auto 0;padding:13px 25px;border-radius:9px;background:#07382d;color:#f7f4ee;font:500 15px/1.4 "DM Sans",sans-serif;text-decoration:none;box-shadow:0 5px 15px rgba(7,75,52,.26);transition:background .18s,box-shadow .18s}
-#projects > #switch-view:hover{background:#10503e;box-shadow:0 6px 18px rgba(7,75,52,.35)}
-#projects > #switch-view:focus-visible{outline:2px solid #07382d;outline-offset:4px}
-.section:has(#projects > #switch-view){padding-bottom:36px}
-</style><style>
-.work-heading #switch-view{display:inline-flex;align-items:center;min-height:42px;box-sizing:border-box;padding:8px 15px;border-radius:9px;white-space:nowrap;transition:background-color .18s,color .18s,box-shadow .18s}
-.work-heading #switch-view:is(:hover,:focus-visible){background:#07382d;color:#f7f4ee;box-shadow:0 5px 15px rgba(7,75,52,.28);text-decoration:none}
-@media(max-width:480px){
-.work-heading:has(#switch-view){gap:5px}
-.work-heading:has(#switch-view) .work-label{font-size:clamp(14px,4.5vw,18px);letter-spacing:.05em}
-.work-heading #switch-view{padding:8px;font-size:13px}
-}
-</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html" aria-current="page">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro work-intro"><div class="work-intro-copy"><p class="eyebrow">A collection of practice</p><h1 class="page-title">Work</h1><p class="intro-copy">A growing collection of gardens and outdoor spaces I have worked on. Each project is a chance to learn through making, observing and working with the character of a place.</p></div><div class="work-intro-image"><img src="https://images.unsplash.com/photo-1760281448100-b9a015d57f22?auto=format&fit=crop&w=1200&q=85" alt="Mediterranean limestone courtyard in Mdina, Malta, with olive tree and arched loggia"></div></section><section class="shell section"><div id="projects"><div class="work-heading"><h2 class="work-label">Selected Projects</h2><a id="switch-view" href="work.html?view=all#projects">All Projects →</a></div>
+.project-tabs{display:flex;gap:clamp(18px,3vw,42px);align-items:center;border-bottom:1px solid #dcd9d0;margin-bottom:28px}
+.project-tabs a{position:relative;display:flex;align-items:center;min-height:46px;padding:6px 0 12px;text-decoration:none;color:#737269;font:500 clamp(16px,1.7vw,22px)/1.3 "DM Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:color .18s}
+.project-tabs a:is([aria-current],:hover,:focus-visible){color:#07382d}
+.project-tabs a[aria-current]::after{content:"";position:absolute;bottom:-1px;left:0;height:3px;width:48px;background:#07382d;border-radius:2px}
+.project-tabs a:focus-visible{outline:2px solid #07382d;outline-offset:3px}
+@media(max-width:560px){.project-tabs{justify-content:space-between;gap:8px;margin-bottom:22px}.project-tabs a{font-size:clamp(12px,3.55vw,16px);letter-spacing:.04em;padding:4px 0}}
+</style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html" aria-current="page">Work</a><a href="journal.html">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro work-intro"><div class="work-intro-copy"><p class="eyebrow">A collection of practice</p><h1 class="page-title">Work</h1><p class="intro-copy">A growing collection of gardens and outdoor spaces I have worked on. Each project is a chance to learn through making, observing and working with the character of a place.</p></div><div class="work-intro-image"><img src="https://images.unsplash.com/photo-1760281448100-b9a015d57f22?auto=format&fit=crop&w=1200&q=85" alt="Mediterranean limestone courtyard in Mdina, Malta, with olive tree and arched loggia"></div></section><section class="shell section"><div id="projects"><nav class="project-tabs" aria-label="Project views"><a href="work.html#projects" aria-current="page">Selected Projects</a><a href="work.html?view=all#projects">All Projects</a></nav>
 <form class="work-search" role="search" hidden>
 <input type="search" placeholder="Search projects…" aria-label="Search projects" name="q" enterkeyhint="search">
 <button type="submit">Search</button><output></output>
@@ -122,7 +116,7 @@ function selectProjects(items,all,query,requested){
   return {cards:matches.slice((page-1)*6,page*6),page,pages,total:matches.length};
 }
 const area=document.querySelector('#projects'), grid=area.querySelector('.latest-grid');
-const form=area.querySelector('form'), field=form.querySelector('input'), toggle=area.querySelector('#switch-view');
+const form=area.querySelector('form'), field=form.querySelector('input'), tabs=area.querySelectorAll('.project-tabs a');
 const pages=area.querySelector('.work-pages');
 const items=Array.from(grid.children,card=>({
   card,featured:card.hasAttribute('data-featured'),date:card.dataset.date||'',
@@ -140,11 +134,10 @@ function render(){
   const params=new URLSearchParams(location.search);
   const all=params.get('view')==='all',q=all?params.get('q')||'':'';
   const result=selectProjects(items,all,q,Number(params.get('page')));
-  area.querySelector('h2').textContent=all?'All Projects':'Selected Projects';
-  toggle.href=urlFor(!all);
-  if(all)area.querySelector('.work-heading').append(toggle);
-  else grid.after(toggle);
-  toggle.textContent=all?'Selected Projects':'All Projects →';
+  tabs.forEach((tab,i)=>{
+    if(i===Number(all))tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  });
   form.hidden=!all;
   field.value=q;
   form.querySelector('output').textContent=all?result.total+(result.total===1?' project':' projects'):'';
@@ -168,14 +161,15 @@ function render(){
   }
   if(result.page<result.pages)link(result.page+1,'→','Next page');
 }
-function visit(url){
+function visit(url,scroll=true){
   history.pushState(null,'',url);render();
-  area.scrollIntoView({block:'start'});
+  if(scroll)area.scrollIntoView({block:'start'});
 }
 area.addEventListener('click',e=>{
-  const a=e.target.closest('#switch-view,.work-pages a');
+  const a=e.target.closest('.project-tabs a,.work-pages a');
   if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
-  e.preventDefault();visit(a.href);
+  e.preventDefault();
+  if(!a.hasAttribute('aria-current'))visit(a.href,!a.closest('.project-tabs'));
 });
 form.onsubmit=e=>{e.preventDefault();visit(urlFor(true,field.value.trim()))};
 field.oninput=()=>{if(!field.value&&location.search.includes('q='))visit(urlFor(true))};
