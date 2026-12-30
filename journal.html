@@ -103,6 +103,11 @@ body:has(.note-view[open]){overflow:hidden}
 .note-close{display:grid;place-items:center;width:44px;height:44px;border:0;padding:0;background:transparent;color:#07382d;border-radius:50%;cursor:pointer}
 .note-close:hover,.note-close:focus-visible{background:#e4e8de}
 .note-close:focus-visible{outline:2px solid #07382d}
+</style><style>
+.note-view[open]{display:flex;flex-direction:column;overflow:hidden;--reader-pad:clamp(16px,3vw,32px);padding:var(--reader-pad) 0 0}
+.note-view .note-nav{flex:none;margin:0 var(--reader-pad) 18px}
+.note-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--reader-pad) var(--reader-pad)}
+.note-scroll:focus-visible{outline:2px solid #07382d;outline-offset:-2px}
 </style></head><body><div class="watsen-paper"><header class="watsen-header"><a class="watsen-brand" href="index.html" aria-label="Watsen Space home"><img class="space-logo" src="assets/watsen-space.png" width="672" height="272" alt="Watsen Space"></a><nav class="watsen-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="work.html">Work</a><a href="journal.html" aria-current="page">Journal</a><a href="concepts.html">Designs</a><a href="recommendations.html">Endorsements</a><a href="contact.html">Contact</a></nav></header><main><section class="shell page-intro journal-intro"><div class="journal-intro-copy"><p class="eyebrow">Observations along the way</p><h1 class="page-title">Journal</h1><p class="intro-copy journal-quote"><span class="quote-mark quote-open" aria-hidden="true">“</span><span class="quote-text">A place to slow down and notice the details that shape a garden. I write about plants, soil, materials and the quiet changes that happen as a space grows — what thrives, what needs patience, and what I discover along the way. Each note is a small part of learning to see gardens more thoughtfully.</span><span class="quote-mark quote-close" aria-hidden="true">”</span></p></div><div class="journal-signature" aria-label="Signed by Watsen"><span class="signature-rule"></span><span class="signature-word">Watsen</span></div></section><section class="shell section journal-journeys">
 <form class="note-tools" id="journal-list" role="search" action="journal.html#journal-list">
 <label class="search-notes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
@@ -133,8 +138,9 @@ body:has(.note-view[open]){overflow:hidden}
 </section></main><footer class="footer watsen-art-footer"><div class="garden-panel"><img src="assets/footer-garden.png" alt="Watsen Space — Work, Plants, Design. Brisbane, Australia. Japanese garden illustration." width="1600" height="400"></div></footer></div><dialog class="note-view" aria-labelledby="note-title">
 <nav class="note-nav"><a href="#journal-list" autofocus>← Journal</a>
 <button type="button" class="note-close" aria-label="Close note" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></nav>
+<div class="note-scroll" tabindex="0" role="region" aria-label="Journal entry">
 <div class="note-photo"><div id="note-image"></div><a class="note-turn" aria-label="Previous" title="Previous"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><a class="note-turn" aria-label="Next" title="Next"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div>
-<div id="note-body" aria-live="polite"></div></dialog>
+<div id="note-body" aria-live="polite"></div></div></dialog>
 <template id="journey-1-body">
 <p>What caught my eye first was the orange against the white wall. The flowers are small, but the gaps in the concrete blocks give each little cluster a patch of light to stand out against.</p>
 <p>Then I noticed the shadows. The pattern on the wall is very regular. In front of it, the stems lean in different directions, crossing the openings and breaking up the rows. A few leaves reach almost as high as the flowers.</p>
@@ -266,7 +272,7 @@ function renderNote(){
   next.href=notes[(index+1)%notes.length].hash;
   if(!viewer.open)viewer.showModal();
   viewer.dataset.note=location.hash;
-  viewer.scrollTop=0;
+  viewer.querySelector('.note-scroll').scrollTop=0;
 }
 function dismissNote(event){
   event.preventDefault();
