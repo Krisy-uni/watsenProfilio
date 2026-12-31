@@ -150,3 +150,19 @@ test('translations continue beyond 20 and provider errors preserve the audit tra
  assert.equal(calls,22)
  assert.equal(count(),before+22)
 })
+test('titles accept either language and reject empty input, multiple lines and incomplete replies',async()=>{
+ let output='Repotting an Agave',reason='stop'
+ const env={...e,AI:{async run(model,{messages}){
+  assert.equal(messages.length,2)
+  return {choices:[{finish_reason:reason,message:{content:output}}]}
+ }}}
+ const send=(text,kind='journal')=>api(request('/admin/title',{text,kind}),env)
+ assert.equal((await send(' ')).status,400)
+ for(const kind of ['journal','work','concepts']){
+  assert.deepEqual(await (await send('今天给龙舌兰换盆。',kind)).json(),{title:output})
+ }
+ output='One\nTwo'
+ assert.equal((await send('I repotted an agave.')).status,502)
+ output='Repotting';reason='length'
+ assert.equal((await send('I repotted an agave.')).status,502)
+})

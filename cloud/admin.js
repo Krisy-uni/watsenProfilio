@@ -10,7 +10,8 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 <label>栏目<select name="kind"><option value="journal">Journal · 笔记</option><option value="work">Work · 项目</option><option value="concepts">Designs · 设计</option></select></label>
 <div><label>照片 · 首张为封面<input type="file" multiple accept="image/*,.heic,.heif" id="upload"></label><small>保留原图，单张最多 20 MB。点缩略图可从文章移除。</small><div id="photos"></div></div>
 <label>中文原稿<textarea name="zh" rows="5"></textarea></label>
-<button type="button" id="translate">翻译成澳洲英语</button> <small>仅发送中文正文给 Cloudflare Workers AI。请勿填写客户隐私。</small>
+<button type="button" id="translate">翻译成澳洲英语</button> <small>翻译仅发送中文正文给 Cloudflare Workers AI。请勿填写客户隐私。</small>
+<div><button type="button" id="suggestTitle">AI 拟标题</button> <small>发送英文正文给 Cloudflare Workers AI，英文为空时使用中文原稿。请勿输入客户隐私。</small></div>
 <label>英文标题<input name="title" maxlength="200"></label><label>英文正文<textarea name="body" rows="7"></textarea></label>
 <label>地点<input name="location" placeholder="The Gap, QLD"></label><label>发表日期<input type="date" name="day"></label>
 <label><input type="checkbox" name="featured"> 设为精选项目或设计</label>
@@ -81,6 +82,18 @@ $('#upload').onchange=action(async()=>{
   if(uploaded.warning){statusLine.textContent='空间接近或超过 8 GB，已暂停本批上传，请保存文章并检查照片。';return}
  }
  statusLine.textContent='已上传 '+queue.length+' 张，记得保存草稿或发布'
+})
+$('#suggestTitle').onclick=action(async()=>{
+ const source=()=>fields.body.value.trim()||fields.zh.value.trim()
+ const text=source(),kind=fields.kind.value,old=fields.title.value
+ if(!text)throw Error('请先填写中文原稿或英文正文')
+ statusLine.textContent='正在根据正文拟英文标题…'
+ const {title}=await call('title',{text,kind})
+ if(source()!==text||fields.title.value!==old||fields.kind.value!==kind)throw Error('内容已变化，请重新拟标题')
+ if(!old.trim()||confirm('用「'+title+'」替换现有标题？')){
+  fields.title.value=title
+  statusLine.textContent='已填入英文标题，可继续修改，尚未保存'
+ }
 })
 $('#translate').onclick=action(async()=>{
  const zh=fields.zh.value,old=fields.body.value,kind=fields.kind.value
