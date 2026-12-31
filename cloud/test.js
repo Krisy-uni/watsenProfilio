@@ -184,3 +184,28 @@ test('private previews use publication templates without publishing, logging dra
  }
  assert.equal(count(),before)
 })
+test('AI buttons show progress, busy hints, success, cancellation and inline errors',async()=>{
+ const el=textContent=>({textContent,setAttribute(){},removeAttribute(){}})
+ const elements={suggestTitle:el('AI 拟标题'),translate:el('翻译成澳洲英语'),translateHint:el(''),suggestTitleHint:el('')}
+ const setup=new Function('$','statusLine','setTimeout','clearTimeout','let busy=false;'+admin.slice(admin.indexOf('const aiButtons='),admin.indexOf('function action(fn)'))+';return aiAction')
+ const wrap=setup(k=>elements[k.slice(1)],el(''),()=>0,()=>{})
+ const event={preventDefault(){}}
+ for(const key of ['suggestTitle','translate']){
+  const b=elements[key],other=elements[key==='translate'?'suggestTitle':'translate']
+  b.id=key;other.id=key==='translate'?'suggestTitle':'translate'
+  let finish
+  const pending=wrap(b,()=>new Promise(resolve=>finish=resolve))(event)
+  assert.equal(b.disabled,true)
+  assert.match(b.textContent,/中…/)
+  await wrap(other,()=>assert.fail())(event)
+  assert.match(elements[other.id+'Hint'].textContent,/请等待/)
+  finish(true);await pending
+  assert.match(b.textContent,/✓ 已/)
+  assert.equal(b.disabled,false)
+  await wrap(b,()=>false)(event)
+  assert.doesNotMatch(b.textContent,/✓/)
+  await wrap(b,()=>{throw Error('请填写正文')})(event)
+  assert.equal(elements[key+'Hint'].textContent,'请填写正文')
+  assert.equal(b.disabled,false)
+ }
+})

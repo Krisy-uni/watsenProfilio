@@ -9,6 +9,12 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 #sample button[aria-pressed=true]{background:#07382d;color:white}
 #sample iframe{border:0;display:block;flex:1;min-height:0;width:100%;margin:auto;background:#f7f4ee}
 #sample.phone iframe{max-width:402px;max-height:874px}
+button[aria-busy=true]{background:#07382d;color:white;cursor:progress}
+button[aria-busy=true]::before{content:'⟳';display:inline-block;margin-right:6px;animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){button[aria-busy=true]::before{animation:none}}
+button[data-done]{background:#e2efe6;color:#07382d;border-color:#68947d}
+.ai-feedback:not(:empty){display:inline-block;font-size:14px;margin:3px 6px 6px 0;color:#92401e}
 </style>
 <header><img src="https://watsen-space.watsenlin.workers.dev/assets/watsen-space.png" alt="Watsen Space"><a href="https://watsen-space.watsenlin.workers.dev/">查看网站</a></header>
 <h2>内容管理</h2><nav><button class="primary" id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
@@ -17,8 +23,8 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 <label>栏目<select name="kind"><option value="journal">Journal · 笔记</option><option value="work">Work · 项目</option><option value="concepts">Designs · 设计</option></select></label>
 <div><label>照片 · 首张为封面<input type="file" multiple accept="image/*,.heic,.heif" id="upload"></label><small>保留原图，单张最多 20 MB。点缩略图可从文章移除。</small><div id="photos"></div></div>
 <label>中文原稿<textarea name="zh" rows="5"></textarea></label>
-<button type="button" id="translate">翻译成澳洲英语</button> <small>翻译仅发送中文正文给 Cloudflare Workers AI。请勿填写客户隐私。</small>
-<div><button type="button" id="suggestTitle">AI 拟标题</button> <small>发送英文正文给 Cloudflare Workers AI，英文为空时使用中文原稿。请勿输入客户隐私。</small></div>
+<button type="button" id="translate" aria-describedby="translateHint">翻译成澳洲英语</button> <span class="ai-feedback" role="status" id="translateHint"></span> <small>翻译仅发送中文正文给 Cloudflare Workers AI。请勿填写客户隐私。</small>
+<div><button type="button" id="suggestTitle" aria-describedby="suggestTitleHint">AI 拟标题</button> <span class="ai-feedback" role="status" id="suggestTitleHint"></span> <small>发送英文正文给 Cloudflare Workers AI，英文为空时使用中文原稿。请勿输入客户隐私。</small></div>
 <label>英文标题<input name="title" maxlength="200"></label><label>英文正文<textarea name="body" rows="7"></textarea></label>
 <label>地点<input name="location" placeholder="The Gap, QLD"></label><label>发表日期<input type="date" name="day"></label>
 <label><input type="checkbox" name="featured"> 设为精选项目或设计</label>
@@ -29,11 +35,58 @@ const $=s=>document.querySelector(s), form=$('form'), panel=$('section'), status
 let id='',photos=[],busy=false,live=false
 async function call(path,data,raw=false){
  const options=data===undefined?{}:{method:'POST',headers:{'X-Watsen':'1','Content-Type':raw?'application/octet-stream':'application/json'},body:raw?data:JSON.stringify(data)}
+ if(path==='title'||path==='translate')options.signal=AbortSignal.timeout(120000)
  const r=await fetch('/admin/'+path,options)
- if(r.status===403)throw Error('请重新登录')
+ if(r.redirected||r.status===401||r.status===403)throw Error('请重新登录')
  const d=await r.json()
  if(!r.ok)throw Error(d.error||'操作失败')
  return d
+}
+const aiButtons=[$('#suggestTitle'),$('#translate')]
+const originalLabels=new Map(aiButtons.map(b=>[b,b.textContent]))
+function resetAI(b){
+ clearTimeout(b.resetTimer)
+ b.textContent=originalLabels.get(b)
+ b.removeAttribute('data-done')
+ b.removeAttribute('aria-busy')
+ b.disabled=false
+ $('#'+b.id+'Hint').textContent=''
+}
+function aiAction(b,run){
+ const title=b.id==='suggestTitle',hint=$('#'+b.id+'Hint')
+ return async event=>{
+  event.preventDefault()
+  if(busy){
+   if(!b.disabled)hint.textContent='请等待当前操作完成后再点击'
+   return
+  }
+  resetAI(b)
+  busy=true
+  b.disabled=true
+  b.setAttribute('aria-busy','true')
+  b.textContent=title?'生成中…':'翻译中…'
+  statusLine.textContent=b.textContent
+  const slow=setTimeout(()=>{hint.textContent='仍在处理中，请稍候…'},10000)
+  try{
+   const applied=await run()
+   resetAI(b)
+   if(applied){
+    b.textContent=title?'✓ 已生成':'✓ 已翻译'
+    b.setAttribute('data-done','')
+    statusLine.textContent=(title?'英文标题':'英文正文')+'已填入，可继续修改，尚未保存'
+    b.resetTimer=setTimeout(()=>resetAI(b),3500)
+   }else statusLine.textContent='已取消，原内容未更改'
+  }catch(err){
+   resetAI(b)
+   const msg=err.name==='TimeoutError'?'等待超时，请重试':err instanceof TypeError?'连接失败，请检查网络后重试':err.message
+   hint.textContent=msg
+   statusLine.textContent=msg
+  }finally{
+   clearTimeout(slow)
+   busy=false
+   for(const other of aiButtons)if(other!==b&&$('#'+other.id+'Hint').textContent.startsWith('请等待'))resetAI(other)
+  }
+ }
 }
 function action(fn){return async event=>{
  event?.preventDefault()
@@ -41,7 +94,10 @@ function action(fn){return async event=>{
  busy=true;statusLine.textContent='处理中…'
  try{await fn();if(statusLine.textContent==='处理中…')statusLine.textContent=''}
  catch(err){statusLine.textContent=err.message}
- finally{busy=false}
+ finally{
+  busy=false
+  for(const b of aiButtons)if($('#'+b.id+'Hint').textContent.startsWith('请等待'))resetAI(b)
+ }
 }}
 function button(parent,label,fn){
  const b=document.createElement('button');b.textContent=label;b.type='button';b.onclick=action(fn);parent.append(b);return b
@@ -54,6 +110,7 @@ function thumbs(){
  photos.forEach((k,i)=>button($('#photos'),'',()=>{if(confirm('从文章移除这张照片？')){photos.splice(i,1);thumbs()}}).append(photo(k)))
 }
 function edit(row={}){
+ aiButtons.forEach(resetAI)
  panel.replaceChildren();form.reset();form.hidden=false
  id=row.id||'';live=!!row.published;photos=JSON.parse(row.photos||'[]');thumbs()
  for(const key of ['kind','zh','title','body','location','day'])if(row[key]!=null)fields[key].value=row[key]
@@ -90,7 +147,7 @@ $('#upload').onchange=action(async()=>{
  }
  statusLine.textContent='已上传 '+queue.length+' 张，记得保存草稿或发布'
 })
-$('#suggestTitle').onclick=action(async()=>{
+$('#suggestTitle').onclick=aiAction($('#suggestTitle'),async()=>{
  const source=()=>fields.body.value.trim()||fields.zh.value.trim()
  const text=source(),kind=fields.kind.value,old=fields.title.value
  if(!text)throw Error('请先填写中文原稿或英文正文')
@@ -99,16 +156,16 @@ $('#suggestTitle').onclick=action(async()=>{
  if(source()!==text||fields.title.value!==old||fields.kind.value!==kind)throw Error('内容已变化，请重新拟标题')
  if(!old.trim()||confirm('用「'+title+'」替换现有标题？')){
   fields.title.value=title
-  statusLine.textContent='已填入英文标题，可继续修改，尚未保存'
+  return true
  }
 })
-$('#translate').onclick=action(async()=>{
+$('#translate').onclick=aiAction($('#translate'),async()=>{
  const zh=fields.zh.value,old=fields.body.value,kind=fields.kind.value
  if(!zh.trim())throw Error('请先输入中文')
  if(!confirm('中文原稿将发送至 Cloudflare Workers AI。请先移除客户姓名、门牌、联系方式等私人资料。继续翻译？'))return
  const result=await call('translate',{zh,kind})
  if(zh!==fields.zh.value||kind!==fields.kind.value||old!==fields.body.value)throw Error('原稿有变化，请重新翻译')
- if(!fields.body.value||confirm('替换现有英文正文？'))fields.body.value=result.body
+ if(!fields.body.value||confirm('替换现有英文正文？')){fields.body.value=result.body;return true}
 })
 const preview=$('#sample'),frame=preview.querySelector('iframe')
 function widthMode(phone){
