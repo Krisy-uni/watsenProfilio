@@ -154,7 +154,7 @@ test('titles accept either language and reject empty input, multiple lines and i
  let output='Repotting an Agave',reason='stop'
  const env={...e,AI:{async run(model,{messages}){
   assert.equal(messages.length,2)
-  return {choices:[{finish_reason:reason,message:{content:output}}]}
+  return {response:output,finish_reason:reason}
  }}}
  const send=(text,kind='journal')=>api(request('/admin/title',{text,kind}),env)
  assert.equal((await send(' ')).status,400)
