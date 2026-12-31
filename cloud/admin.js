@@ -16,7 +16,7 @@ button[aria-busy=true]::before{content:'⟳';display:inline-block;margin-right:6
 button[data-done]{background:#e2efe6;color:#07382d;border-color:#68947d}
 .ai-feedback:not(:empty){display:inline-block;font-size:14px;margin:3px 6px 6px 0;color:#92401e}
 </style>
-<header><img src="https://watsen-space.watsenlin.workers.dev/assets/watsen-space.png" alt="Watsen Space"><a href="https://watsen-space.watsenlin.workers.dev/">查看网站</a></header>
+<header><img src="https://www.watsenspace.workers.dev/assets/watsen-space.png" alt="Watsen Space"><a href="https://www.watsenspace.workers.dev/">查看网站</a></header>
 <h2>内容管理</h2><nav><button class="primary" id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
 <output role="status"></output><section></section>
 <form hidden onsubmit="return false">

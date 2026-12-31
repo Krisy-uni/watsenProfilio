@@ -182,7 +182,7 @@ test('private previews use publication templates without publishing, logging dra
   assert.ok(html.includes('/admin/image/'+photo))
   assert.ok(html.includes('Top\n\nBottom&lt;script&gt;'))
   assert.ok(!html.includes('<script'))
-  assert.ok(html.includes('https://watsen-space.watsenlin.workers.dev/styles/'))
+  assert.ok(html.includes('https://www.watsenspace.workers.dev/styles/'))
  }
  assert.equal(count(),before)
 })

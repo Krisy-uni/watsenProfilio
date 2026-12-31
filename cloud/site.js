@@ -95,7 +95,7 @@ export async function api(req,e){
      !['title','location','day','body'].every(k=>typeof b[k]==='string'&&b[k].length<=30000))return bad()
   const row={id:'preview',kind:b.kind,title:b.title,body:b.body,location:b.location,day:b.day,photos:JSON.stringify(b.photos)}
   const template=e.templates[b.kind].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
-    .replace(/(href|src)="(styles|assets)\//g,'$1="https://watsen-space.watsenlin.workers.dev/$2/')
+    .replace(/(href|src)="(styles|assets)\//g,'$1="https://www.watsenspace.workers.dev/$2/')
     .replace('<head>','<head><meta name="referrer" content="no-referrer">')
   const html=render(template,b.kind==='journal'?'journal':'story',[row])
     .replaceAll('src="/image/','src="/admin/image/')
