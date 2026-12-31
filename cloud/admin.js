@@ -15,6 +15,7 @@ button[aria-busy=true]::before{content:'⟳';display:inline-block;margin-right:6
 @media(prefers-reduced-motion:reduce){button[aria-busy=true]::before{animation:none}}
 button[data-done]{background:#e2efe6;color:#07382d;border-color:#68947d}
 .ai-feedback:not(:empty){display:inline-block;font-size:14px;margin:3px 6px 6px 0;color:#92401e}
+footer{margin-top:28px;border-top:1px solid #d9dbcd;padding:14px 0;text-align:center}
 </style>
 <header><img src="https://www.watsenspace.workers.dev/assets/watsen-space.png" alt="Watsen Space"><nav><a href="https://www.watsenspace.workers.dev/">查看网站</a><button type="button" id="logout">退出登录</button></nav></header>
 <h2>内容管理</h2><nav><button class="primary" id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
@@ -29,7 +30,7 @@ button[data-done]{background:#e2efe6;color:#07382d;border-color:#68947d}
 <label>地点<input name="location" placeholder="The Gap, QLD"></label><label>发表日期<input type="date" name="day"></label>
 <label><input type="checkbox" name="featured"> 设为精选项目或设计</label>
 <nav><button id="draft">保存为草稿</button><button id="preview">发布效果预览</button><button class="primary" id="publish">发布</button></nav>
-</form><dialog id="sample" aria-label="发布效果预览"><nav><button id="resume">← 返回编辑</button><button id="actual" aria-pressed="true">全宽</button><button id="phone" aria-pressed="false">手机</button><small>仅预览 · 未发布</small></nav><iframe title="发布效果" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
+</form><footer><small aria-live="polite" id="usage">照片存储空间　正在读取…</small></footer><dialog id="sample" aria-label="发布效果预览"><nav><button id="resume">← 返回编辑</button><button id="actual" aria-pressed="true">全宽</button><button id="phone" aria-pressed="false">手机</button><small>仅预览 · 未发布</small></nav><iframe title="发布效果" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
 <script>
 const $=s=>document.querySelector(s), form=$('form'), panel=$('section'), statusLine=$('output'), fields=form.elements
 let id='',photos=[],busy=false,live=false
@@ -144,6 +145,7 @@ async function list(review=false){
  if(!panel.children.length)panel.textContent=review?'暂无评价':'暂无后台创建的内容'
 }
 $('#upload').onchange=action(async()=>{
+ try{
  const queue=Array.from($('#upload').files);$('#upload').value=''
  for(const [i,file] of queue.entries()){
   if(file.size>20000000)throw Error('单张照片需在 20 MB 以内')
@@ -153,6 +155,7 @@ $('#upload').onchange=action(async()=>{
   if(uploaded.warning){statusLine.textContent='空间接近或超过 8 GB，已暂停本批上传，请保存文章并检查照片。';return}
  }
  statusLine.textContent='已上传 '+queue.length+' 张，记得保存草稿或发布'
+ }finally{refreshUsage()}
 })
 $('#suggestTitle').onclick=aiAction($('#suggestTitle'),async()=>{
  const source=()=>fields.body.value.trim()||fields.zh.value.trim()
@@ -229,15 +232,10 @@ async function save(published){
 }
 $('#draft').onclick=action(()=>save(false));$('#publish').onclick=action(()=>save(true))
 $('#new').onclick=action(()=>edit());$('#reviews').onclick=action(()=>list(true));$('#list').onclick=action(()=>list())
-for(const [path,label] of [['history','回收站与版本'],['events','操作记录'],['storage','照片空间']]){
- button($('nav'),label,async()=>{
+for(const [path,label] of [['history','回收站与版本'],['events','操作记录']]){
+ button($('h2 + nav'),label,async()=>{
   const data=await call(path)
   form.hidden=true;panel.replaceChildren()
-  if(path==='storage'){
-   panel.textContent='已用 '+(data.total/1e9).toFixed(3)+' GB · 9 GB 暂停上传 · '+data.unused.length+' 张照片未关联文章或近期版本。仅预览前 30 张，原图保留。'
-   for(const k of data.unused.slice(0,30)){const item=document.createElement('article');item.append(photo(k));panel.append(item)}
-   return
-  }
   panel.textContent=path==='history'?'近 30 天 · 最近 500 条 · 恢复时新建草稿，保留现有文章。':'最近 100 条 · 布里斯班时间'
   for(const row of data){
    const item=document.createElement('article');panel.append(item)
@@ -250,5 +248,18 @@ for(const [path,label] of [['history','回收站与版本'],['events','操作记
   }
  })
 }
+let usageRequest=0
+async function refreshUsage(){
+ const seq=++usageRequest
+ const label=$('#usage')
+ try{
+  const {total}=await call('storage')
+  if(seq!==usageRequest)return
+  const amount=total>0&&total<5000000?'< 0.01':(total/1e9).toFixed(2)
+  label.textContent='照片存储空间　'+amount+' GB / 9 GB'+(total>=8000000000?' · 接近上传上限':'')
+  label.title='包含原图、网页图片及备份'
+ }catch{if(seq===usageRequest)label.textContent='照片存储空间　暂时无法读取'}
+}
 action(()=>list())()
+refreshUsage()
 </script></html>`

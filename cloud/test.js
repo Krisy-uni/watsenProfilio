@@ -225,3 +225,10 @@ test('admin has an explicit confirmed Access sign-out and refreshes restored pag
  assert.ok(admin.includes("location.replace('/cdn-cgi/access/logout')"))
  assert.ok(admin.includes('if(event.persisted)location.reload()'))
 })
+test('admin storage footer shows usage without a separate panel or object identifiers',async()=>{
+ assert.ok(admin.includes('<footer><small aria-live="polite" id="usage">照片存储空间'))
+ assert.ok(!admin.includes("['storage','照片空间']"))
+ const PHOTOS={list:async()=>({objects:[{key:'original/private',size:80000000},{key:'web/private',size:40000000}]})}
+ const r=await api(request('/admin/storage'),{...e,PHOTOS})
+ assert.deepEqual(await r.json(),{total:120000000})
+})

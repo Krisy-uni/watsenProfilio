@@ -20,9 +20,8 @@ export async function api(req,e){
   if(p==='/admin/history')return json((await sql("SELECT v,action,stamp,json_extract(snapshot,'$.title') AS title FROM history WHERE "+recent+" ORDER BY v DESC LIMIT 500").all()).results)
   if(p==='/admin/events')return json((await sql("SELECT * FROM events ORDER BY rowid DESC LIMIT 100").all()).results)
   if(p==='/admin/storage'){
-   const {total,keys}=await inventory(e.PHOTOS)
-   const used=new Set((await sql("SELECT value FROM posts,json_each(posts.photos) UNION SELECT value FROM history,json_each(json_extract(snapshot,'$.photos')) WHERE "+recent).all()).results.map(x=>x.value))
-   return json({total,unused:keys.filter(k=>uuid(k)&&!used.has(k))})
+   const {total}=await inventory(e.PHOTOS)
+   return json({total})
   }
   if(p==='/api/verification')return json({key:e.TURNSTILE_SECRET?e.TURNSTILE_SITEKEY||null:null})
   if(p==='/api/endorsements'){
