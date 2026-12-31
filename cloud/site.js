@@ -26,9 +26,13 @@ export async function api(req,e){
   }
   if(p==='/api/verification')return json({key:e.TURNSTILE_SECRET?e.TURNSTILE_SITEKEY||null:null})
   if(p==='/api/endorsements'){
-   const {results}=await sql("SELECT id,name,relationship,message FROM reviews WHERE state='approved' ORDER BY id DESC").all()
-   return json(results.map(({id,...row})=>{
+   const {results}=await sql("SELECT id,name,relationship,message,consent_at FROM reviews WHERE state='approved' ORDER BY id DESC").all()
+   return json(results.map(({id,consent_at,...row})=>{
     if(id>=-1004&&id<=-1001)row.sample=-1000-id
+    else if(consent_at){
+     const date=new Date(consent_at.replace(' ','T')+'Z')
+     if(Number.isFinite(date.getTime()))row.month=date.toLocaleDateString('en-AU',{month:'long',year:'numeric',timeZone:'Australia/Brisbane'})
+    }
     return row
    }))
   }

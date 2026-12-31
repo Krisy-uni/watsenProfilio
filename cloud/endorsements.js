@@ -73,7 +73,9 @@
         const copy=element('p','endorsement-copy',row.sample?row.message.replace(/^Sample only · /,''):row.message);
         copy.style.whiteSpace='pre-wrap';
         article.style.overflowWrap='anywhere';
-        details.append(copy,element('p','endorsement-by',row.sample?context[index]+' · Sample profile':'Shared with permission'));
+        details.append(copy);
+        const label=row.sample?context[index]+' · Sample profile':row.month;
+        if(label)details.append(element('p','endorsement-by',label));
         article.append(person,details);
         return article;
       });

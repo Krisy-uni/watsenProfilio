@@ -20,7 +20,8 @@ test('reviews require consent and approval',async()=>{
  assert.equal((await call(path,{...data,consent:true,state:'approved'})).status,'pending')
  assert.deepEqual(await call(path),[])
  await call('/admin/review',{id:1,state:'approved'})
- assert.deepEqual(await call(path),[data])
+ db.exec("UPDATE reviews SET consent_at='2026-12-31 14:01:00' WHERE id=1")
+ assert.deepEqual(await call(path),[{...data,month:'January 2027'}])
  await call('/admin/review',{id:1,state:'rejected'})
  assert.deepEqual(await call(path),[])
 })
@@ -55,6 +56,7 @@ test('only reserved sample rows receive sample metadata',async()=>{
  try{
   const [normal,example]=await call('/api/endorsements')
   assert.equal(example.sample,1)
+  assert.equal(example.month,undefined)
   assert.equal(normal.sample,undefined)
   assert.equal(normal.id,undefined)
  }finally{db.exec("DELETE FROM reviews WHERE id IN (-1001,42)")}
