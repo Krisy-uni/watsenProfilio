@@ -211,3 +211,12 @@ test('AI buttons show progress, busy hints, success, cancellation and inline err
   assert.equal(b.disabled,false)
  }
 })
+import {render as renderDates} from './render.js'
+test('Latest uses consistent dates and category labels without changing sort keys',()=>{
+ const rows=['journal','work','concepts'].map((kind,i)=>({kind,id:'x',day:['2026-12-31','2026-11-12','2026-11-05'][i],location:'The Gap',photos:'[]',title:'Example',body:'Text'}))
+ const html=renderDates(readFileSync('../index.html','utf8'),'index',rows)
+ assert.deepEqual([...html.matchAll(/class="latest-date">([^<]+)/g)].map(m=>m[1]),['31 DEC 2026 · Plant Note','12 NOV 2026 · Garden Project','05 NOV 2026 · Design Idea'])
+ assert.ok(html.includes('data-date="2026-12-31"'))
+ assert.ok(renderDates('<main></main>','story',[{...rows[1],location:''}]).includes('class="project-meta">Published 12 NOV 2026'))
+ assert.ok(renderDates('<div class="journey-list">','journal',[rows[0]]).includes('The Gap · 31 DEC 2026'))
+})
