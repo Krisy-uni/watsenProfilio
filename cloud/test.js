@@ -220,3 +220,8 @@ test('Latest uses consistent dates and category labels without changing sort key
  assert.ok(renderDates('<main></main>','story',[{...rows[1],location:''}]).includes('class="project-meta">Published 12 NOV 2026'))
  assert.ok(renderDates('<div class="journey-list">','journal',[rows[0]]).includes('The Gap · 31 DEC 2026'))
 })
+test('admin has an explicit confirmed Access sign-out and refreshes restored pages',()=>{
+ assert.match(admin,/id="logout">退出登录/)
+ assert.ok(admin.includes("location.replace('/cdn-cgi/access/logout')"))
+ assert.ok(admin.includes('if(event.persisted)location.reload()'))
+})

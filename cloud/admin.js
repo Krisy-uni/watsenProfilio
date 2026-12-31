@@ -16,7 +16,7 @@ button[aria-busy=true]::before{content:'⟳';display:inline-block;margin-right:6
 button[data-done]{background:#e2efe6;color:#07382d;border-color:#68947d}
 .ai-feedback:not(:empty){display:inline-block;font-size:14px;margin:3px 6px 6px 0;color:#92401e}
 </style>
-<header><img src="https://www.watsenspace.workers.dev/assets/watsen-space.png" alt="Watsen Space"><a href="https://www.watsenspace.workers.dev/">查看网站</a></header>
+<header><img src="https://www.watsenspace.workers.dev/assets/watsen-space.png" alt="Watsen Space"><nav><a href="https://www.watsenspace.workers.dev/">查看网站</a><button type="button" id="logout">退出登录</button></nav></header>
 <h2>内容管理</h2><nav><button class="primary" id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
 <output role="status"></output><section></section>
 <form hidden onsubmit="return false">
@@ -33,11 +33,18 @@ button[data-done]{background:#e2efe6;color:#07382d;border-color:#68947d}
 <script>
 const $=s=>document.querySelector(s), form=$('form'), panel=$('section'), statusLine=$('output'), fields=form.elements
 let id='',photos=[],busy=false,live=false
+$('#logout').onclick=()=>{
+ if(confirm('确定退出登录？未保存的修改会丢失。此操作也会退出同一 Cloudflare Access 团队的其他应用。')){
+  location.replace('/cdn-cgi/access/logout')
+ }
+}
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 async function call(path,data,raw=false){
  const options=data===undefined?{}:{method:'POST',headers:{'X-Watsen':'1','Content-Type':raw?'application/octet-stream':'application/json'},body:raw?data:JSON.stringify(data)}
  if(path==='title'||path==='translate')options.signal=AbortSignal.timeout(120000)
  const r=await fetch('/admin/'+path,options)
- if(r.redirected||r.status===401||r.status===403)throw Error('请重新登录')
+ if(r.redirected||r.status===401||r.headers.get('Content-Type')?.includes('text/html'))throw Error('登录已失效，请在新标签页登录后台后回来重试')
+ if(r.status===403)throw Error('访问被拒绝，请检查登录状态或管理员权限')
  const d=await r.json()
  if(!r.ok)throw Error(d.error||'操作失败')
  return d
