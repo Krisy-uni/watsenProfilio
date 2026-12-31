@@ -136,3 +136,17 @@ test('Workers AI uses separate voices, sends only source and rejects truncation'
  reason='length'
  assert.equal((await api(request('/admin/translate',{zh}),env)).status,502)
 })
+test('translations continue beyond 20 and provider errors preserve the audit trail',async()=>{
+ const count=()=>db.prepare("SELECT count(*) AS n FROM events WHERE action='translate'").get().n
+ const before=count()
+ let calls=0
+ const env={...e,AI:{async run(){
+  if(++calls===22)throw Error('quota')
+  return {choices:[{finish_reason:'stop',message:{content:'I watered the garden.'}}]}
+ }}}
+ const send=()=>api(request('/admin/translate',{zh:'我浇了花园。'}),env)
+ for(let i=0;i<21;i++)assert.equal((await send()).status,200)
+ assert.equal((await send()).status,503)
+ assert.equal(calls,22)
+ assert.equal(count(),before+22)
+})

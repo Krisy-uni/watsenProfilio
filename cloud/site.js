@@ -88,7 +88,7 @@ export async function api(req,e){
  }
  if(p==='/admin/translate'&&valid(b.zh,20000)){
   if(!e.AI)return json({error:'尚未连接翻译服务，可保存草稿'},503)
-  if(!await quota('translate',20,''))return json({error:'今日翻译次数已用完'},429)
+  await audit('translate','').run()
   const voice=new Map([
    ['journal','A quiet, personal garden diary. Keep small observations simple.'],
    ['work','Talk a friend through the work. Keep the actual scope and who did what clear.'],
