@@ -232,15 +232,15 @@ async function save(published){
 }
 $('#draft').onclick=action(()=>save(false));$('#publish').onclick=action(()=>save(true))
 $('#new').onclick=action(()=>edit());$('#reviews').onclick=action(()=>list(true));$('#list').onclick=action(()=>list())
-for(const [path,label] of [['history','回收站与版本'],['events','操作记录']]){
+for(const [path,label] of [['history','回收站与版本'],['events','发布记录']]){
  button($('h2 + nav'),label,async()=>{
   const data=await call(path)
   form.hidden=true;panel.replaceChildren()
-  panel.textContent=path==='history'?'近 30 天 · 最近 500 条 · 恢复时新建草稿，保留现有文章。':'最近 100 条 · 布里斯班时间'
+  panel.textContent=path==='history'?'近 30 天 · 最近 500 条 · 恢复时新建草稿，保留现有文章。':(data.length?'最近 100 条发布记录 · 布里斯班时间':'暂无发布记录')
   for(const row of data){
    const item=document.createElement('article');panel.append(item)
    item.textContent=new Date(row.stamp.replace(' ','T')+'Z').toLocaleString('zh-CN',{timeZone:'Australia/Brisbane'})+' · '
-   if(path==='events')item.append(row.actor+' · '+row.action+' · '+row.target)
+   if(path==='events')item.append(({journal:'Journal',work:'Work',concepts:'Designs'}[row.kind]||'已发布')+' · '+(row.title||'旧记录未保留标题'))
    else{
     item.append((row.action==='delete'?'回收站':'旧版本')+' · '+(row.title||'未命名')+' ')
     button(item,'恢复为草稿',async()=>{await call('restore',{v:row.v});await list();statusLine.textContent='已恢复为新草稿'})

@@ -98,7 +98,7 @@ test('recover as separate unpublished draft and expire versions',async()=>{
  const [v]=await call('/admin/history')
  const {id}=await (await api(request('/admin/restore',{v:v.v}),{...e,PHOTOS:{}})).json()
  assert.equal(db.prepare('SELECT published FROM posts WHERE id=?').get(id).published,0)
- assert.equal((await call('/admin/events'))[0].action,'restore')
+ assert.ok((await call('/admin/events')).every(x=>x.action==='publish'))
  db.exec("UPDATE history SET stamp=datetime('now','-31 days')")
  assert.equal((await api(request('/admin/restore',{v:v.v}),e)).status,404)
 })
@@ -138,7 +138,7 @@ test('Workers AI uses separate voices, sends only source and rejects truncation'
  reason='length'
  assert.equal((await api(request('/admin/translate',{zh}),env)).status,502)
 })
-test('translations continue beyond 20 and provider errors preserve the audit trail',async()=>{
+test('translations continue beyond 20 and do not create publication records',async()=>{
  const count=()=>db.prepare("SELECT count(*) AS n FROM events WHERE action='translate'").get().n
  const before=count()
  let calls=0
@@ -150,7 +150,7 @@ test('translations continue beyond 20 and provider errors preserve the audit tra
  for(let i=0;i<21;i++)assert.equal((await send()).status,200)
  assert.equal((await send()).status,503)
  assert.equal(calls,22)
- assert.equal(count(),before+22)
+ assert.equal(count(),before)
 })
 test('titles accept either language and reject empty input, multiple lines and incomplete replies',async()=>{
  let output='Repotting an Agave',reason='stop'
@@ -231,4 +231,18 @@ test('admin storage footer shows usage without a separate panel or object identi
  const PHOTOS={list:async()=>({objects:[{key:'original/private',size:80000000},{key:'web/private',size:40000000}]})}
  const r=await api(request('/admin/storage'),{...e,PHOTOS})
  assert.deepEqual(await r.json(),{total:120000000})
+})
+test('only successful publications are recorded, preserving titles across edits',async()=>{
+ const before=db.prepare('SELECT count(*) n FROM events').get().n
+ const row={kind:'journal',title:'First',zh:'',body:'Example',photos:[],location:'',day:'2026-12-31'}
+ const {id}=await call('/admin/save',row)
+ await call('/admin/save',{...row,id,published:true,title:''})
+ assert.equal(db.prepare('SELECT count(*) n FROM events').get().n,before)
+ await call('/admin/save',{...row,id,published:true})
+ await call('/admin/save',{...row,id,published:true,title:'Second'})
+ await call('/admin/save',{...row,id,title:'Private draft'})
+ const records=await call('/admin/events')
+ assert.deepEqual(records.slice(0,2).map(r=>r.title),['Second','First'])
+ assert.ok(records.every(r=>r.action==='publish'))
+ assert.equal(db.prepare('SELECT count(*) n FROM events').get().n,before+2)
 })

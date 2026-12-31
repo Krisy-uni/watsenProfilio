@@ -18,7 +18,11 @@ export async function api(req,e){
  const recent="stamp>=datetime('now','-30 days')"
  if(m==='GET'){
   if(p==='/admin/history')return json((await sql("SELECT v,action,stamp,json_extract(snapshot,'$.title') AS title FROM history WHERE "+recent+" ORDER BY v DESC LIMIT 500").all()).results)
-  if(p==='/admin/events')return json((await sql("SELECT * FROM events ORDER BY rowid DESC LIMIT 100").all()).results)
+  if(p==='/admin/events')return json((await sql(`SELECT e.stamp,e.action,
+   CASE WHEN json_valid(e.target) THEN json_extract(e.target,'$.title') ELSE p.title END AS title,
+   CASE WHEN json_valid(e.target) THEN json_extract(e.target,'$.kind') ELSE p.kind END AS kind
+   FROM events e LEFT JOIN posts p ON p.id=e.target AND p.published=1
+   WHERE e.action='publish' ORDER BY e.rowid DESC LIMIT 100`).all()).results)
   if(p==='/admin/storage'){
    const {total}=await inventory(e.PHOTOS)
    return json({total})
@@ -86,7 +90,7 @@ export async function api(req,e){
   return json({status:'pending'},202)
  }
  if(p==='/admin/review'&&Number.isInteger(b.id)&&['approved','rejected'].includes(b.state)){
-  await e.DB.batch([sql('UPDATE reviews SET state=? WHERE id=?',b.state,b.id),audit(b.state,b.id)])
+  await sql('UPDATE reviews SET state=? WHERE id=?',b.state,b.id).run()
   return json({})
  }
  if(p==='/admin/preview'){
@@ -103,7 +107,6 @@ export async function api(req,e){
  if(p==='/admin/title'){
   if(!valid(b.text,30000)||!kinds.includes(b.kind))return bad()
   if(!e.AI)return json({error:'AI 暂不可用，请手动填写标题'},503)
-  await audit('title','').run()
   const context={journal:'personal garden observation',work:'garden work record',concepts:'design idea'}[b.kind]
   const plants=[['龙舌兰','agave'],['火龙果','dragon fruit'],['芦荟','aloe'],['迷迭香','rosemary'],['薰衣草','lavender'],['橄榄树','olive tree']]
   const source=plants.reduce((s,[zh,en])=>s.replaceAll(zh,' '+en+' '),b.text)
@@ -121,7 +124,6 @@ export async function api(req,e){
  }
  if(p==='/admin/translate'&&valid(b.zh,20000)){
   if(!e.AI)return json({error:'尚未连接翻译服务，可保存草稿'},503)
-  await audit('translate','').run()
   const voice=new Map([
    ['journal','A quiet, personal garden diary. Keep small observations simple.'],
    ['work','Talk a friend through the work. Keep the actual scope and who did what clear.'],
@@ -147,7 +149,7 @@ export async function api(req,e){
   }
  }
  if(p==='/admin/delete'&&uuid(b.id)){
-  await e.DB.batch([archive('delete',b.id),sql('DELETE FROM posts WHERE id=?',b.id),audit('delete',b.id)])
+  await e.DB.batch([archive('delete',b.id),sql('DELETE FROM posts WHERE id=?',b.id)])
   return json({})
  }
  if(p==='/admin/restore'&&Number.isInteger(b.v)){
@@ -162,7 +164,8 @@ export async function api(req,e){
   if(!uuid(id)||!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(uuid)||
     !/^\d{4}-\d\d-\d\d$/.test(b.day)||!['title','body','zh','location'].every(k=>typeof b[k]==='string'&&b[k].length<=30000))return bad()
   if(b.published&&(!valid(b.title,200)||!valid(b.body,30000)))return json({error:'发布前需要英文标题、英文正文'},400)
-  await e.DB.batch([archive('edit',id),sql('INSERT OR REPLACE INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,?,?,?,?,?,?,?,?)',id,b.kind,b.zh,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,+!!b.published),audit(p==='/admin/restore'?'restore':b.published?'publish':'draft',id)])
+  await e.DB.batch([archive('edit',id),sql('INSERT OR REPLACE INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,?,?,?,?,?,?,?,?)',id,b.kind,b.zh,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,+!!b.published),
+   ...(b.published?[audit('publish',JSON.stringify({id,title:b.title,kind:b.kind}))]:[])])
   return json({id})
  }
  return json({},404)
