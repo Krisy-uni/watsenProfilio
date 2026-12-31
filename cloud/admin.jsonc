@@ -1,5 +1,6 @@
 {
   "triggers":{"crons":["15 16 * * *"]},
+  "ai": {"binding":"AI"},
   "workers_dev": true,
   "preview_urls": false,
   "name": "watsen-admin",

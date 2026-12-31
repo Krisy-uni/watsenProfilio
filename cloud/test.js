@@ -118,3 +118,21 @@ test('daily private backup contains posts and reviews only',async()=>{
  assert.deepEqual(Object.keys(backup),['created','posts','reviews'])
  assert.ok(backup.posts.length)
 })
+test('Workers AI uses separate voices, sends only source and rejects truncation',async()=>{
+ const zh='我只剪掉了两条烂根，没施肥。'
+ const prompts=new Set()
+ let reason='stop'
+ const env={...e,AI:{async run(model,{messages}){
+  assert.equal(model,'@cf/zai-org/glm-4.7-flash')
+  assert.deepEqual(messages.slice(1),[{role:'user',content:zh}])
+  prompts.add(messages[0].content)
+  return {choices:[{finish_reason:reason,message:{content:"I only cut off two rotten roots and didn't fertilise."}}]}
+ }}}
+ for(const kind of ['journal','work','concepts']){
+  const r=await api(request('/admin/translate',{zh,kind}),env)
+  assert.equal(r.status,200)
+ }
+ assert.equal(prompts.size,3)
+ reason='length'
+ assert.equal((await api(request('/admin/translate',{zh}),env)).status,502)
+})

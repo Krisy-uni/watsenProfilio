@@ -10,7 +10,7 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 <label>栏目<select name="kind"><option value="journal">Journal · 笔记</option><option value="work">Work · 项目</option><option value="concepts">Designs · 设计</option></select></label>
 <div><label>照片 · 首张为封面<input type="file" multiple accept="image/*,.heic,.heif" id="upload"></label><small>保留原图，单张最多 20 MB。点缩略图可从文章移除。</small><div id="photos"></div></div>
 <label>中文原稿<textarea name="zh" rows="5"></textarea></label>
-<button type="button" id="translate">翻译成英文</button> <small>仅发送中文正文给 Gemini。请勿填写客户隐私。</small>
+<button type="button" id="translate">翻译成澳洲英语</button> <small>仅发送中文正文给 Cloudflare Workers AI。请勿填写客户隐私。</small>
 <label>英文标题<input name="title" maxlength="200"></label><label>英文正文<textarea name="body" rows="7"></textarea></label>
 <label>地点<input name="location" placeholder="The Gap, QLD"></label><label>发表日期<input type="date" name="day"></label>
 <label><input type="checkbox" name="featured"> 设为精选项目或设计</label>
@@ -83,11 +83,11 @@ $('#upload').onchange=action(async()=>{
  statusLine.textContent='已上传 '+queue.length+' 张，记得保存草稿或发布'
 })
 $('#translate').onclick=action(async()=>{
- const zh=fields.zh.value,old=fields.body.value
+ const zh=fields.zh.value,old=fields.body.value,kind=fields.kind.value
  if(!zh.trim())throw Error('请先输入中文')
- if(!confirm('中文原稿将发送至 Google Gemini。请先移除客户姓名、门牌、联系方式等私人资料。继续翻译？'))return
- const result=await call('translate',{zh})
- if(zh!==fields.zh.value)throw Error('原稿有变化，请重新翻译')
+ if(!confirm('中文原稿将发送至 Cloudflare Workers AI。请先移除客户姓名、门牌、联系方式等私人资料。继续翻译？'))return
+ const result=await call('translate',{zh,kind})
+ if(zh!==fields.zh.value||kind!==fields.kind.value||old!==fields.body.value)throw Error('原稿有变化，请重新翻译')
  if(!fields.body.value||confirm('替换现有英文正文？'))fields.body.value=result.body
 })
 $('#preview').onclick=action(()=>{
