@@ -152,6 +152,7 @@ test('translations continue beyond 20 and provider errors preserve the audit tra
 })
 test('titles accept either language and reject empty input, multiple lines and incomplete replies',async()=>{
  let output='Repotting an Agave',reason='stop'
+ // Reject a mistranslated plant name before filling the title.
  const env={...e,AI:{async run(model,{messages}){
   assert.equal(messages.length,2)
   return {response:output,finish_reason:reason}
@@ -161,6 +162,7 @@ test('titles accept either language and reject empty input, multiple lines and i
  for(const kind of ['journal','work','concepts']){
   assert.deepEqual(await (await send('今天给龙舌兰换盆。',kind)).json(),{title:output})
  }
+ output='Dragon Fruit Roots';assert.equal((await send('今天给龙舌兰换盆。')).status,502)
  output='One\nTwo'
  assert.equal((await send('I repotted an agave.')).status,502)
  output='Repotting';reason='length'
