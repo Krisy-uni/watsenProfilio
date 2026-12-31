@@ -168,3 +168,19 @@ test('titles accept either language and reject empty input, multiple lines and i
  output='Repotting';reason='length'
  assert.equal((await send('I repotted an agave.')).status,502)
 })
+test('private previews use publication templates without publishing, logging drafts or running scripts',async()=>{
+ const templates={journal:readFileSync('../journal.html','utf8'),work:readFileSync('../project.html','utf8'),concepts:readFileSync('../design-mediterranean-courtyard.html','utf8')}
+ const photo=crypto.randomUUID()
+ const count=()=>db.prepare('SELECT count(*) AS n FROM posts').get().n
+ const before=count()
+ for(const kind of Object.keys(templates)){
+  const r=await api(request('/admin/preview',{kind,title:'A & B',body:'Top\n\nBottom<script>alert(1)</script>',location:'The Gap',day:'2026-12-31',photos:[photo]}),{...e,templates})
+  const {html}=await r.json()
+  assert.match(html,kind==='journal'?/journey-preview-body/:/class="project-story"/)
+  assert.ok(html.includes('/admin/image/'+photo))
+  assert.ok(html.includes('Top\n\nBottom&lt;script&gt;'))
+  assert.ok(!html.includes('<script'))
+  assert.ok(html.includes('https://watsen-space.watsenlin.workers.dev/styles/'))
+ }
+ assert.equal(count(),before)
+})

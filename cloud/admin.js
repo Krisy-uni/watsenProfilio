@@ -2,6 +2,13 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 <title>Watsen Space · 管理</title>
 <style>
 *{box-sizing:border-box}body{max-width:750px;margin:auto;padding:20px;background:#f7f4ee;color:#07382d;font:16px/1.65 system-ui}header,nav,#photos{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header{justify-content:space-between}header img{width:120px;mix-blend-mode:darken}button,a{color:inherit;cursor:pointer}button,input,select,textarea{font:inherit;border-radius:9px;border:1px solid #c5cdc2;padding:9px 12px;background:#fffefa}button{color:#07382d}button:hover,.primary{background:#07382d;color:white}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin:5px 0 14px}article,form{border-top:1px solid #d9dbcd;padding:16px 0}article{white-space:pre-wrap;overflow-wrap:anywhere}article img{width:100%}button{margin:4px 3px 4px 0}#photos img{width:84px;height:84px;object-fit:contain;display:block}output{display:block;position:sticky;top:0;background:#f7f4ee;color:#854129}h2{font-size:20px}small{color:#586855}
+#sample{padding:0;border:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#e4e5df;color:inherit}
+#sample[open]{display:flex;flex-direction:column}body:has(#sample[open]){overflow:hidden}
+#sample nav{padding:6px 12px;background:#f7f4ee;gap:4px;justify-content:center}
+#sample button{font-size:14px;padding:7px 11px}
+#sample button[aria-pressed=true]{background:#07382d;color:white}
+#sample iframe{border:0;display:block;flex:1;min-height:0;width:100%;margin:auto;background:#f7f4ee}
+#sample.phone iframe{max-width:402px;max-height:874px}
 </style>
 <header><img src="https://watsen-space.watsenlin.workers.dev/assets/watsen-space.png" alt="Watsen Space"><a href="https://watsen-space.watsenlin.workers.dev/">查看网站</a></header>
 <h2>内容管理</h2><nav><button class="primary" id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
@@ -15,8 +22,8 @@ export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name=
 <label>英文标题<input name="title" maxlength="200"></label><label>英文正文<textarea name="body" rows="7"></textarea></label>
 <label>地点<input name="location" placeholder="The Gap, QLD"></label><label>发表日期<input type="date" name="day"></label>
 <label><input type="checkbox" name="featured"> 设为精选项目或设计</label>
-<nav><button id="draft">保存为草稿</button><button id="preview">英文预览</button><button class="primary" id="publish">发布</button></nav>
-</form><article id="sample" hidden></article>
+<nav><button id="draft">保存为草稿</button><button id="preview">发布效果预览</button><button class="primary" id="publish">发布</button></nav>
+</form><dialog id="sample" aria-label="发布效果预览"><nav><button id="resume">← 返回编辑</button><button id="actual" aria-pressed="true">全宽</button><button id="phone" aria-pressed="false">手机</button><small>仅预览 · 未发布</small></nav><iframe title="发布效果" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
 <script>
 const $=s=>document.querySelector(s), form=$('form'), panel=$('section'), statusLine=$('output'), fields=form.elements
 let id='',photos=[],busy=false,live=false
@@ -47,7 +54,7 @@ function thumbs(){
  photos.forEach((k,i)=>button($('#photos'),'',()=>{if(confirm('从文章移除这张照片？')){photos.splice(i,1);thumbs()}}).append(photo(k)))
 }
 function edit(row={}){
- panel.replaceChildren();form.reset();form.hidden=false;$('#sample').hidden=true
+ panel.replaceChildren();form.reset();form.hidden=false
  id=row.id||'';live=!!row.published;photos=JSON.parse(row.photos||'[]');thumbs()
  for(const key of ['kind','zh','title','body','location','day'])if(row[key]!=null)fields[key].value=row[key]
  if(!id)fields.day.value=new Date(Date.now()+36000000).toISOString().slice(0,10)
@@ -56,7 +63,7 @@ function edit(row={}){
 }
 async function list(review=false){
  const data=await call('list')
- form.hidden=true;$('#sample').hidden=true;panel.replaceChildren()
+ form.hidden=true;panel.replaceChildren()
  for(const row of review?data.reviews:data.posts){
   const item=document.createElement('article');panel.append(item)
   if(review){
@@ -103,9 +110,51 @@ $('#translate').onclick=action(async()=>{
  if(zh!==fields.zh.value||kind!==fields.kind.value||old!==fields.body.value)throw Error('原稿有变化，请重新翻译')
  if(!fields.body.value||confirm('替换现有英文正文？'))fields.body.value=result.body
 })
-$('#preview').onclick=action(()=>{
- const a=$('#sample');a.hidden=false;a.textContent=fields.title.value+'\\n'+fields.location.value+' · '+fields.day.value+'\\n'
- photos.forEach(k=>a.append(photo(k)));a.append(fields.body.value);a.scrollIntoView()
+const preview=$('#sample'),frame=preview.querySelector('iframe')
+function widthMode(phone){
+ preview.classList.toggle('phone',phone)
+ $('#phone').setAttribute('aria-pressed',String(phone))
+ $('#actual').setAttribute('aria-pressed',String(!phone))
+}
+$('#phone').onclick=()=>widthMode(true)
+$('#actual').onclick=()=>widthMode(false)
+$('#resume').onclick=()=>preview.close()
+preview.onclose=()=>{frame.onload=null;frame.removeAttribute('srcdoc')}
+$('#preview').onclick=action(async()=>{
+ const row={photos}
+ for(const k of ['title','location','day','kind','body'])row[k]=fields[k].value
+ if(!row.title.trim()&&!row.body.trim()&&!photos.length)throw Error('请先填写标题、英文正文或上传照片')
+ const {html}=await call('preview',row)
+ frame.onload=()=>{
+  const d=frame.contentDocument,find=q=>d.querySelector(q)
+  if(!find('.watsen-paper'))return
+  const nav=find('.watsen-nav')
+  if(nav){
+   const menu=d.createElement('button')
+   menu.className='phone-menu';menu.textContent='Menu';menu.setAttribute('aria-expanded','false')
+   nav.id='home-navigation';menu.setAttribute('aria-controls',nav.id);nav.before(menu)
+   menu.onclick=()=>{const open=menu.textContent==='Menu';menu.textContent=open?'Close':'Menu';menu.setAttribute('aria-expanded',String(open))}
+  }
+  d.addEventListener('submit',e=>e.preventDefault())
+  d.addEventListener('click',e=>{
+   const link=e.target.closest('a')
+   if(link)e.preventDefault()
+   if(e.target.closest('.project-return,.note-close,.note-view nav a'))preview.close()
+   const img=e.target.closest('.photo-tile')?.querySelector('img')
+   if(img){const view=find('#photo-view');view.querySelector('img').src=img.src;view.showModal();view.onclick=()=>view.close()}
+  })
+  if(row.kind==='journal'){
+   const note=find('a.journey-row[href="#journey-preview"]'),copy=note.querySelector('.journey-copy').cloneNode(true)
+   find('#note-image').replaceChildren(note.querySelector('img')?.cloneNode(true)||d.createElement('div'))
+   copy.querySelector('h2 + p').replaceWith(find('#journey-preview-body').content.cloneNode(true))
+   copy.querySelector('h2').id='note-title'
+   find('#note-body').replaceChildren(copy)
+   d.querySelectorAll('.note-turn').forEach(el=>el.style.visibility='hidden')
+   const view=find('.note-view');view.oncancel=()=>preview.close();view.showModal()
+  }
+ }
+ preview.showModal()
+ frame.srcdoc=html
 })
 async function save(published){
  if(live&&!published&&!confirm('这篇内容将从网站下架，继续吗？'))return
@@ -119,7 +168,7 @@ $('#new').onclick=action(()=>edit());$('#reviews').onclick=action(()=>list(true)
 for(const [path,label] of [['history','回收站与版本'],['events','操作记录'],['storage','照片空间']]){
  button($('nav'),label,async()=>{
   const data=await call(path)
-  form.hidden=true;$('#sample').hidden=true;panel.replaceChildren()
+  form.hidden=true;panel.replaceChildren()
   if(path==='storage'){
    panel.textContent='已用 '+(data.total/1e9).toFixed(3)+' GB · 9 GB 暂停上传 · '+data.unused.length+' 张照片未关联文章或近期版本。仅预览前 30 张，原图保留。'
    for(const k of data.unused.slice(0,30)){const item=document.createElement('article');item.append(photo(k));panel.append(item)}

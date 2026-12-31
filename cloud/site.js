@@ -86,6 +86,17 @@ export async function api(req,e){
   await e.DB.batch([sql('UPDATE reviews SET state=? WHERE id=?',b.state,b.id),audit(b.state,b.id)])
   return json({})
  }
+ if(p==='/admin/preview'){
+  if(!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(uuid)||
+     !['title','location','day','body'].every(k=>typeof b[k]==='string'&&b[k].length<=30000))return bad()
+  const row={id:'preview',kind:b.kind,title:b.title,body:b.body,location:b.location,day:b.day,photos:JSON.stringify(b.photos)}
+  const template=e.templates[b.kind].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+    .replace(/(href|src)="(styles|assets)\//g,'$1="https://watsen-space.watsenlin.workers.dev/$2/')
+    .replace('<head>','<head><meta name="referrer" content="no-referrer">')
+  const html=render(template,b.kind==='journal'?'journal':'story',[row])
+    .replaceAll('src="/image/','src="/admin/image/')
+  return json({html})
+ }
  if(p==='/admin/title'){
   if(!valid(b.text,30000)||!kinds.includes(b.kind))return bad()
   if(!e.AI)return json({error:'AI 暂不可用，请手动填写标题'},503)

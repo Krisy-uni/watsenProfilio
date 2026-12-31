@@ -4,7 +4,8 @@
   "workers_dev": true,
   "preview_urls": false,
   "name": "watsen-admin",
-  "main": "admin-entry.js",
+  "main": "preview-entry.js",
+  "rules":[{"type":"Text","globs":["**/*.html"],"fallthrough":true}],
   "compatibility_date": "2026-01-01",
   "d1_databases": [
     {
