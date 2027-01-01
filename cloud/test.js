@@ -43,7 +43,7 @@ for(const kind of ['work','journal','concepts'])test(kind+' draft, publish, prev
 test('missing key preserves draft',async()=>assert.equal((await api(request('/admin/translate',{zh:'测试'}),e)).status,503))
 import worker from './worker.js'
 test('missing or invalid access credentials fail closed',async()=>{
- for(const path of ['/admin','/admin/list','/admin/events','/admin/save','/admin/upload','/admin/translate','/admin/review']){
+ for(const path of ['/admin','/admin/pwa/manifest.webmanifest','/admin/pwa/icon-180.png','/admin/list','/admin/events','/admin/save','/admin/upload','/admin/translate','/admin/review']){
   const req=request(path)
   assert.equal((await worker.fetch(req,e)).status,403)
   req.headers.set('Cf-Access-Jwt-Assertion','invalid')

@@ -10,3 +10,11 @@ Use cloud as the working directory in a full checkout with Node 24. Run npm ci, 
 4. Check the published site and the protected admin independently. Verify a real iPhone HEIC upload under 20 MB, orientation, GPS removal on the public WebP, a faithful translation with non-sensitive text, pending and approved reviews, post withdrawal, pagination and return links. Confirm all static assets meet Worker limits. Do not cut over until tested.
 
 Existing HTML posts are retained as fallback cards and have not been imported into D1. Newly authored items only are editable. Saving a published post as a draft withdraws it. Dates are display dates, not scheduling. Translation covers the body only. Admin preview is a content preview. Do not submit real client material until privacy checks pass.
+
+## Admin home-screen app
+
+The dedicated Admin Worker also serves a same-origin Web App Manifest and the approved PNG icon sizes at /admin/pwa/. The existing Cloudflare Access identity check runs before every installation asset request; keep the Access application and ADMIN_CONFIG unchanged. The public Worker does not have the PWA_ASSETS binding.
+
+From cloud/, run npm ci, npm test and npx wrangler deploy --dry-run -c admin.jsonc. After review, deploy only the Admin Worker with npx wrangler deploy -c admin.jsonc. Verify on the existing protected hostname, after signing in. On iPhone, remove the old shortcut, open /admin in Safari, and select Share > Add to Home Screen (Open as Web App if shown). The default app name is Admin. Verify the installed app shows the approved logo and opens independently; sign in again if iOS uses a separate web-app session.
+
+This first phase does not register a service worker, cache authenticated responses, or add offline functionality.
