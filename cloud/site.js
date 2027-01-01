@@ -1,3 +1,4 @@
+import {publicReviews,reviewPage} from './review-page.js'
 import {pages,defaults,applyIntro,readIntro} from './intro.js'
 import {init,inventory} from './safety.js'
 import {publicWebP,human} from './privacy.js'
@@ -68,14 +69,7 @@ export async function api(req,e){
   if(p==='/api/verification')return json({key:e.TURNSTILE_SECRET?e.TURNSTILE_SITEKEY||null:null})
   if(p==='/api/endorsements'){
    const {results}=await sql("SELECT id,name,relationship,message,consent_at FROM reviews WHERE state='approved' ORDER BY id DESC").all()
-   return json(results.map(({id,consent_at,...row})=>{
-    if(id>=-1004&&id<=-1001)row.sample=-1000-id
-    else if(consent_at){
-     const date=new Date(consent_at.replace(' ','T')+'Z')
-     if(Number.isFinite(date.getTime()))row.month=date.toLocaleDateString('en-AU',{month:'long',year:'numeric',timeZone:'Australia/Brisbane'})
-    }
-    return row
-   }))
+   return json(publicReviews(results))
   }
   if(p==='/admin/list')return json({posts:(await sql('SELECT * FROM posts ORDER BY updated DESC').all()).results,reviews:(await sql("SELECT * FROM reviews WHERE state!='rejected' ORDER BY id DESC").all()).results})
   const id=p.split('/').pop()
@@ -253,6 +247,19 @@ export async function publicPage(req,e){
  const url=new URL(req.url)
  const page=url.pathname==='/'?'index':url.pathname.slice(1).replace(/\.html$/,'')
  if(!Object.hasOwn(pages,page)&&page!=='story')return e.ASSETS.fetch(req)
+ if(page==='recommendations'){
+  const [asset,rows]=await Promise.all([
+   e.ASSETS.fetch(new URL('/recommendations.html',url).href),
+   e.DB.prepare(`SELECT NULL AS id,NULL AS name,NULL AS relationship,NULL AS message,NULL AS consent_at,
+    (SELECT data FROM page_intro WHERE page='recommendations') AS intro
+    UNION ALL SELECT id,name,relationship,message,consent_at,NULL FROM reviews WHERE state='approved'
+    ORDER BY id DESC`).all()
+  ])
+  if(!asset.ok)return asset
+  const intro=JSON.parse(rows.results.pop().intro)
+  const html=reviewPage(applyIntro(await asset.text(),intro),rows.results)
+  return new Response(html,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}})
+ }
  let intro=null
  if(page!=='story'){
   await init(e.DB)

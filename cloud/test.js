@@ -311,3 +311,19 @@ test('page intros preview safely and publish independently with revision control
  assert.equal((await api(request('/image/'+photo),env)).status,404)
  assert.equal(db.prepare("SELECT count(*) AS n FROM events WHERE target LIKE '%页面介绍%' AND actor='editor'").get().n,14)
 })
+test('endorsements arrive in HTML with one query and only approved escaped content',async()=>{
+ await call('/admin/list')
+ const html=readFileSync('recommendations.html','utf8')
+ let count=0
+ const env={DB:{prepare(q){count++;return e.DB.prepare(q)}},ASSETS:{fetch:()=>new Response(html)}}
+ db.exec("INSERT INTO reviews(id,name,relationship,message,state) VALUES(901,'A&B','Friend','<script>bad</script>','approved'),(902,'Hidden','Client','pending-secret','pending')")
+ try{
+  const res=await publicPage(request('/recommendations.html'),env)
+  const body=await res.text()
+  assert.equal(count,1)
+  assert.match(body,/A&amp;B/)
+  assert.match(body,/&lt;script&gt;bad&lt;\/script&gt;/)
+  assert.doesNotMatch(body,/pending-secret|endorsements\.js|Loading endorsements/)
+  assert.match(body,/Leave an endorsement/)
+ }finally{db.exec('DELETE FROM reviews WHERE id IN (901,902)')}
+})
