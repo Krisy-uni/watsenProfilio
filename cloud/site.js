@@ -1,3 +1,4 @@
+import {videoPath,videoRef,isVideo,videoId,validMedia,sanitizeMP4,serveVideo,MAX_VIDEO,MAX_POSTER} from './video.js'
 import {archive} from './archive.js'
 import {publicReviews,reviewPage} from './review-page.js'
 import {pages,defaults,applyIntro,readIntro} from './intro.js'
@@ -11,7 +12,7 @@ const kinds=['journal','work','concepts']
 const fields='id,kind,title,body,location,day,photos,featured'
 export async function api(req,e){
  const p=new URL(req.url).pathname,m=req.method
- if(!e.PHOTOS&&(p.startsWith('/image/')||p.startsWith('/admin/image/')||p==='/admin/upload'))return json({error:'图片存储未启用'},503)
+ if(!e.PHOTOS&&(p.startsWith('/image/')||p.startsWith('/admin/image/')||p==='/admin/upload'||p==='/admin/upload-video'||videoPath(p)))return json({error:'图片存储未启用'},503)
  const sql=(q,...v)=>v.length?e.DB.prepare(q).bind(...v):e.DB.prepare(q)
  if(p.startsWith('/admin/'))await init(e.DB)
  const actor=e.actor||'admin'
@@ -23,7 +24,7 @@ export async function api(req,e){
    SELECT n.id,n.kind,n.title,p.published,
     trim((CASE WHEN p.title!=n.title THEN '标题、' ELSE '' END)||
          (CASE WHEN p.body!=n.body THEN '正文、' ELSE '' END)||
-         (CASE WHEN p.photos!=n.photos THEN '照片、' ELSE '' END)||
+         (CASE WHEN p.photos!=n.photos THEN CASE WHEN instr(n.photos,'video:')>0 OR instr(p.photos,'video:')>0 THEN '媒体、' ELSE '照片、' END ELSE '' END)||
          (CASE WHEN p.kind!=n.kind THEN '栏目、' ELSE '' END)||
          (CASE WHEN p.location!=n.location THEN '地点、' ELSE '' END)||
          (CASE WHEN p.day!=n.day THEN '发表日期、' ELSE '' END)||
@@ -40,6 +41,12 @@ export async function api(req,e){
  const quota=async(action,limit,id)=>{const r=await sql("INSERT INTO events(actor,action,target) SELECT ?,?,? WHERE (SELECT count(*) FROM events WHERE action=? AND stamp>=datetime('now','+10 hours','start of day','-10 hours'))<?",actor,action,id,action,limit).run();return (r.meta||r).changes===1}
  const archive=(action,id,row)=>sql("INSERT INTO history(action,snapshot) SELECT ?,json_object('id',id,'title',title,'kind',kind,'zh',zh,'body',body,'location',location,'day',day,'photos',photos,'featured',featured) FROM posts WHERE id=?"+(row?" AND (kind,title,zh,body,location,day,photos,featured) IS NOT (?,?,?,?,?,?,?,?)":""),action,id,...(row?[row.kind,row.title,row.zh,row.body,row.location,row.day,JSON.stringify(row.photos),+!!row.featured]:[]))
  const recent="stamp>=datetime('now','-30 days')"
+ const route=videoPath(p)
+ if(route){
+  if(!['GET','HEAD'].includes(m))return json({},405)
+  if(!route.private&&!await sql("SELECT 1 FROM posts,json_each(posts.photos) WHERE published=1 AND value=? LIMIT 1",videoRef(route.id)).first())return json({},404)
+  return serveVideo(req,e.PHOTOS,route)
+ }
  if(m==='GET'){
   if(p==='/admin/intro'){
    const page=new URL(req.url).searchParams.get('page')
@@ -97,6 +104,36 @@ export async function api(req,e){
   return json({},404)
  }
  if(m!=='POST')return json({},405)
+ if(p==='/admin/upload-video'){
+  const n=Number(req.headers.get('Content-Length')),params=new URL(req.url).searchParams,sz=Number(params.get('poster'))
+  if(!Number.isSafeInteger(n)||!Number.isSafeInteger(sz)||sz<=0||sz>MAX_POSTER||n<=sz||n-sz>MAX_VIDEO)return json({error:'单个 MP4 视频需在 50 MB 以内'},413)
+  const id=crypto.randomUUID()
+  if(!await quota('upload',50,id))return json({error:'今天已尝试上传 50 次，请明天再试'},429)
+  await sql('INSERT INTO reservations(id,bytes) VALUES(?,?)',id,n+MAX_POSTER).run()
+  try{
+   const {total}=await inventory(e.PHOTOS)
+   const {reserved}=await sql("SELECT coalesce(sum(bytes),0) reserved FROM reservations WHERE stamp>=datetime('now','-1 hour')").first()
+   if(total+reserved>9000000000)return json({error:'接近 9 GB，已暂停上传'},413)
+   const input=await req.arrayBuffer()
+   if(input.byteLength!==n)return bad()
+   let poster,video
+   try{
+    video=sanitizeMP4(new Uint8Array(input,sz))
+    if(params.get('format')==='jpeg'){
+     if(!e.IMAGES)throw Error()
+     const result=(await e.IMAGES.input(new Response(input.slice(0,sz)).body).output({format:'image/webp',quality:85})).response()
+     if(!result.ok)throw Error()
+     poster=publicWebP(await result.arrayBuffer())
+    }else poster=publicWebP(input.slice(0,sz))
+    if(poster.byteLength>MAX_POSTER)throw Error()
+   }catch{return json({error:'无法读取视频或封面，请使用 H.264 MP4（音频 AAC）'},422)}
+   try{
+    await e.PHOTOS.put('video/'+id,video,{httpMetadata:{contentType:'video/mp4'}})
+    await e.PHOTOS.put('video-poster/'+id,poster,{httpMetadata:{contentType:'image/webp'}})
+   }catch(err){await Promise.allSettled([e.PHOTOS.delete('video/'+id),e.PHOTOS.delete('video-poster/'+id)]);throw err}
+   return json({id:videoRef(id),warning:total+reserved>=8000000000})
+  }finally{await sql('DELETE FROM reservations WHERE id=?',id).run()}
+ }
  if(p==='/admin/upload'){
   if(!e.IMAGES)return json({error:'图片转换未启用'},503)
   const n=Number(req.headers.get('Content-Length'))
@@ -185,14 +222,14 @@ export async function api(req,e){
   return (result.meta||result).changes?json({revision:revision+1}):conflict()
  }
  if(p==='/admin/preview'){
-  if(!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(uuid)||
+  if(!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(validMedia)||
      !['title','location','day','body'].every(k=>typeof b[k]==='string'&&b[k].length<=30000))return bad()
   const row={id:'preview',kind:b.kind,title:b.title,body:b.body,location:b.location,day:b.day,photos:JSON.stringify(b.photos)}
   const template=e.templates[b.kind].replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
     .replace(/(href|src)="(styles|assets)\//g,'$1="https://www.watsenspace.workers.dev/$2/')
     .replace('<head>','<head><meta name="referrer" content="no-referrer">')
   const html=render(template,b.kind==='journal'?'journal':'story',[row])
-    .replaceAll('src="/image/','src="/admin/image/')
+    .replaceAll('src="/image/','src="/admin/image/').replaceAll('src="/video/','src="/admin/video/').replaceAll('src="/video-poster/','src="/admin/video-poster/').replaceAll('poster="/video-poster/','poster="/admin/video-poster/')
   return json({html})
  }
  if(p==='/admin/title'){
@@ -263,8 +300,9 @@ export async function api(req,e){
  {
   const id=b.id||crypto.randomUUID()
   if(!e.PHOTOS&&b.photos?.length)return bad()
-  if(!uuid(id)||!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(uuid)||
+  if(!uuid(id)||!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(validMedia)||
     !/^\d{4}-\d\d-\d\d$/.test(b.day)||!['title','body','zh','location'].every(k=>typeof b[k]==='string'&&b[k].length<=30000))return bad()
+  for(const ref of b.photos.filter(isVideo)){const vid=videoId(ref);if(!await e.PHOTOS.head('video/'+vid)||!await e.PHOTOS.head('video-poster/'+vid))return json({error:'视频不存在，请重新上传'},400)}
   if(b.published&&(!valid(b.title,200)||!valid(b.body,30000)))return json({error:'发布前需要英文标题、英文正文'},400)
   await e.DB.batch([archive('edit',id,b),b.published?publication(id,b):withdraw('withdraw',id),sql('INSERT OR REPLACE INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,?,?,?,?,?,?,?,?)',id,b.kind,b.zh,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,+!!b.published)])
   return json({id})

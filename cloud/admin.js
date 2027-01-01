@@ -33,7 +33,7 @@ details{margin:12px 0}summary{cursor:pointer}details article{padding:12px;backgr
 <output role="status"></output><section></section>
 <form hidden onsubmit="return false">
 <label>栏目<select name="kind"><option value="journal">Journal · 笔记</option><option value="work">Work · 项目</option><option value="concepts">Designs · 设计</option></select></label>
-<div><label>照片 · 首张为封面<input type="file" multiple accept="image/*,.heic,.heif" id="upload"></label><small>保留原图，单张最多 20 MB。点缩略图可从文章移除。</small><div id="photos"></div></div>
+<div><label>图片与视频 · 首张图片为封面<input type="file" multiple accept="image/*,.heic,.heif,video/mp4,.mp4" id="upload"></label><small>图片最多 20 MB；H.264 MP4 视频最多 50 MB。无图片时使用视频封面。发布前请检查画面和声音中的隐私信息。</small><div id="photos"></div></div>
 <label>中文原稿<textarea name="zh" rows="5"></textarea></label>
 <button type="button" id="translate" aria-describedby="translateHint">翻译成澳洲英语</button> <span class="ai-feedback" role="status" id="translateHint"></span> <small>翻译仅发送中文正文给 Cloudflare Workers AI。请勿填写客户隐私。</small>
 <div><button type="button" id="suggestTitle" aria-describedby="suggestTitleHint">AI 拟标题</button> <span class="ai-feedback" role="status" id="suggestTitleHint"></span> <small>发送英文正文给 Cloudflare Workers AI，英文为空时使用中文原稿。请勿输入客户隐私。</small></div>
@@ -41,7 +41,7 @@ details{margin:12px 0}summary{cursor:pointer}details article{padding:12px;backgr
 <label>地点<input name="location" placeholder="The Gap, QLD"></label><label>发表日期<input type="date" name="day"></label>
 <label><input type="checkbox" name="featured"> 设为精选项目或设计</label>
 <nav><button id="draft">保存为草稿</button><button id="preview">发布效果预览</button><button class="primary" id="publish">发布</button></nav>
-</form><footer><small aria-live="polite" id="usage">照片存储空间　正在读取…</small></footer><dialog id="sample" aria-label="发布效果预览"><nav><button id="resume">← 返回编辑</button><button id="actual" aria-pressed="true">全宽</button><button id="phone" aria-pressed="false">手机</button><button id="previewPublish" class="primary">发布</button><small role="status" id="previewStatus"></small></nav><iframe title="发布效果" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
+</form><footer><small aria-live="polite" id="usage">媒体存储空间　正在读取…</small></footer><dialog id="sample" aria-label="发布效果预览"><nav><button id="resume">← 返回编辑</button><button id="actual" aria-pressed="true">全宽</button><button id="phone" aria-pressed="false">手机</button><button id="previewPublish" class="primary">发布</button><small role="status" id="previewStatus"></small></nav><iframe title="发布效果" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
 <script>
 const $=s=>document.querySelector(s), form=$('form'), panel=$('section'), statusLine=$('output'), fields=form.elements
 let id='',photos=[],busy=false,live=false
@@ -81,6 +81,25 @@ async function uploadPhoto(file){
   return call('upload?small='+small.size,new Blob([small,file]),true)
  }
  return call('upload',file,true)
+}
+async function uploadVideo(file){
+ const v=document.createElement('video'),url=URL.createObjectURL(file)
+ v.muted=true;v.playsInline=true;v.preload='auto'
+ try{
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>finish(false),20000)
+   function finish(ok){clearTimeout(timer);v.onloadeddata=null;v.onerror=null;ok?resolve():reject(Error('无法读取视频，请转换为 H.264 MP4 后重试'))}
+   v.onloadeddata=()=>finish(true);v.onerror=()=>finish(false);v.src=url
+  })
+  if(!v.videoWidth||!v.videoHeight)throw Error('未找到视频画面')
+  const canvas=document.createElement('canvas'),scale=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight))
+  canvas.width=Math.max(1,Math.round(v.videoWidth*scale));canvas.height=Math.max(1,Math.round(v.videoHeight*scale))
+  canvas.getContext('2d').drawImage(v,0,0,canvas.width,canvas.height)
+  let poster=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.85))
+  if(!poster||poster.type!=='image/webp')poster=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.85))
+  if(!poster||poster.size>1500000)throw Error('无法生成视频封面')
+  return await call('upload-video?poster='+poster.size+'&format='+(poster.type==='image/webp'?'webp':'jpeg'),new Blob([poster,file]),true)
+ }finally{v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(url)}
 }
 const aiButtons=[$('#suggestTitle'),$('#translate')]
 const originalLabels=new Map(aiButtons.map(b=>[b,b.textContent]))
@@ -149,7 +168,12 @@ function photo(key){
 }
 function thumbs(){
  $('#photos').replaceChildren()
- photos.forEach((k,i)=>button($('#photos'),'',()=>{if(confirm('从文章移除这张照片？')){photos.splice(i,1);thumbs()}}).append(photo(k)))
+ photos.forEach((k,i)=>{
+  const remove=()=>{if(confirm('从文章移除此媒体？')){photos.splice(i,1);thumbs()}}
+  if(k.startsWith('video:')){
+   const box=document.createElement('div'),v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='none';v.style.cssText='width:130px;max-height:120px;background:#111';v.src='/admin/video/'+k.slice(6);v.poster='/admin/video-poster/'+k.slice(6);box.append(v);button(box,'移除视频',remove);$('#photos').append(box)
+  }else button($('#photos'),'',remove).append(photo(k))
+ })
 }
 function showPage(key,title){
  $('h2').textContent=title
@@ -211,13 +235,15 @@ $('#upload').onchange=action(async()=>{
  try{
  const queue=Array.from($('#upload').files);$('#upload').value=''
  for(const [i,file] of queue.entries()){
-  if(file.size>20000000)throw Error('单张照片需在 20 MB 以内')
+  const video=file.type.startsWith('video/')||file.name.toLowerCase().endsWith('.mp4')||file.name.toLowerCase().endsWith('.mov')
+  if(video&&!file.name.toLowerCase().endsWith('.mp4')&&file.type!=='video/mp4')throw Error('请先转换为 H.264 MP4 视频')
+  if(file.size>(video?50000000:20000000))throw Error(video?'单个视频需在 50 MB 以内':'单张照片需在 20 MB 以内')
   statusLine.textContent='上传中 '+(i+1)+' / '+queue.length
-  const uploaded=await uploadPhoto(file)
+  const uploaded=await (video?uploadVideo(file):uploadPhoto(file))
   photos.push(uploaded.id);thumbs()
   if(uploaded.warning){statusLine.textContent='空间接近或超过 8 GB，已暂停本批上传，请保存文章并检查照片。';return}
  }
- statusLine.textContent='已上传 '+queue.length+' 张，记得保存草稿或发布'
+ statusLine.textContent='已上传 '+queue.length+' 个媒体文件，记得保存草稿或发布'
  }finally{refreshUsage()}
 })
 $('#suggestTitle').onclick=aiAction($('#suggestTitle'),async()=>{
@@ -429,9 +455,9 @@ async function refreshUsage(reuse=false){
   if(!fresh&&seq===usageRequest)try{sessionStorage.setItem('storageBytes',JSON.stringify({total,at:Date.now()}))}catch{}
   if(seq!==usageRequest)return
   const amount=total>0&&total<5000000?'< 0.01':(total/1e9).toFixed(2)
-  label.textContent='照片存储空间　'+amount+' GB / 9 GB'+(total>=8000000000?' · 接近上传上限':'')
+  label.textContent='媒体存储空间　'+amount+' GB / 9 GB'+(total>=8000000000?' · 接近上传上限':'')
   label.title='包含原图、网页图片及备份'
- }catch{if(seq===usageRequest)label.textContent='照片存储空间　暂时无法读取'}
+ }catch{if(seq===usageRequest)label.textContent='媒体存储空间　暂时无法读取'}
 }
 action(()=>list())()
 refreshUsage(true)
