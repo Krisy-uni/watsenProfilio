@@ -54,6 +54,27 @@ async function call(path,data,raw=false){
  if(!r.ok)throw Error(d.error||'操作失败')
  return d
 }
+// Build a small display copy without sending the original to another service.
+async function uploadPhoto(file){
+ let bitmap,small
+ try{
+  bitmap=await createImageBitmap(file)
+  const scale=Math.min(960/bitmap.width,1440/bitmap.height)
+  if(scale<1){
+   const canvas=document.createElement('canvas')
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale))
+   canvas.height=Math.max(1,Math.round(bitmap.height*scale))
+   const ctx=canvas.getContext('2d')
+   ctx.imageSmoothingQuality='high'
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
+   small=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.86))
+  }
+ }catch{}finally{bitmap?.close()}
+ if(small?.type==='image/webp'&&small.size<Math.min(file.size,1500000)){
+  return call('upload?small='+small.size,new Blob([small,file]),true)
+ }
+ return call('upload',file,true)
+}
 const aiButtons=[$('#suggestTitle'),$('#translate')]
 const originalLabels=new Map(aiButtons.map(b=>[b,b.textContent]))
 function resetAI(b){
@@ -148,7 +169,7 @@ function edit(row={}){
  $('#draft').textContent=live?'下架并保存草稿':'保存草稿'
 }
 async function list(review=false){
- const data=await call('list')
+ const data=await call(review?'reviews':'cards')
  showPage(review?'reviews':'list',review?'评价审核':'我的内容')
  form.hidden=true;panel.replaceChildren()
  for(const row of review?data.reviews:data.posts){
@@ -160,7 +181,7 @@ async function list(review=false){
    button(item,'不展示',()=>decide('rejected'))
   }else{
    item.textContent=(row.published?'已发布':'草稿')+' · '+row.day+' · '+row.kind+'\\n'+(row.title||row.zh.slice(0,30))+'\\n'
-   button(item,'编辑',()=>edit(row))
+   button(item,'编辑',async()=>edit(await call('post?id='+row.id)))
    button(item,'历史版本',async()=>{
     const existing=item.querySelector('details')
     if(existing){existing.open=!existing.open;return}
@@ -185,7 +206,7 @@ $('#upload').onchange=action(async()=>{
  for(const [i,file] of queue.entries()){
   if(file.size>20000000)throw Error('单张照片需在 20 MB 以内')
   statusLine.textContent='上传中 '+(i+1)+' / '+queue.length
-  const uploaded=await call('upload',file,true)
+  const uploaded=await uploadPhoto(file)
   photos.push(uploaded.id);thumbs()
   if(uploaded.warning){statusLine.textContent='空间接近或超过 8 GB，已暂停本批上传，请保存文章并检查照片。';return}
  }
@@ -318,7 +339,7 @@ async function openIntro(page){
    if(!file)return
    if(file.size>20000000)throw Error('单张照片需在 20 MB 以内')
    statusLine.textContent='照片上传中…'
-   const result=await call('upload',file,true)
+   const result=await uploadPhoto(file)
    data.photo=result.id;data.alt='';refresh();refreshUsage()
    statusLine.textContent='新照片已上传，发布后才会替换网站照片'
   })
@@ -390,11 +411,15 @@ for(const [path,label] of [['history','回收站'],['events','发布记录']]){
  tab.id=path
 }
 let usageRequest=0
-async function refreshUsage(){
+async function refreshUsage(reuse=false){
  const seq=++usageRequest
  const label=$('#usage')
  try{
-  const {total}=await call('storage')
+  let cached
+  try{cached=JSON.parse(sessionStorage.getItem('storageBytes'))}catch{}
+  const fresh=reuse&&cached&&Date.now()-cached.at<300000
+  const {total}=fresh?cached:await call('storage')
+  if(!fresh&&seq===usageRequest)try{sessionStorage.setItem('storageBytes',JSON.stringify({total,at:Date.now()}))}catch{}
   if(seq!==usageRequest)return
   const amount=total>0&&total<5000000?'< 0.01':(total/1e9).toFixed(2)
   label.textContent='照片存储空间　'+amount+' GB / 9 GB'+(total>=8000000000?' · 接近上传上限':'')
@@ -402,5 +427,6 @@ async function refreshUsage(){
  }catch{if(seq===usageRequest)label.textContent='照片存储空间　暂时无法读取'}
 }
 action(()=>list())()
-refreshUsage()
+refreshUsage(true)
 </script></html>`
+

@@ -77,7 +77,12 @@ test('mock photo storage preserves original, gates preview until published, with
  const row={kind:'work',zh:'原稿',title:'Example',body:'Test',location:'Brisbane',day:'2026-12-30',photos:[id],published:true}
  const post=await (await api(request('/admin/save',row),env)).json()
  assert.equal(await (await image()).text().then(x=>x.slice(0,4)),'RIFF')
+ const tag=(await image()).headers.get('etag')
+ const cached=()=>api(new Request('https://test.local/image/'+id,{headers:{'If-None-Match':tag}}),env)
+ assert.equal((await cached()).status,304)
+ assert.equal((await api(request('/image/'+id+'?size=small'),env)).status,200)
  await api(request('/admin/save',{...row,id:post.id,published:false}),env)
+ assert.equal((await cached()).status,404)
  assert.equal((await image()).status,404)
 })
 import adminHandler from './admin-entry.js'
@@ -106,8 +111,10 @@ test('storage and daily limit stop writes',async()=>{
  const env={...e,PHOTOS:{list:async()=>({objects:[{key:'a',size:8999999999}]})},IMAGES:{}}
  const send=()=>api(request('/admin/upload',{}),env)
  assert.equal((await send()).status,413)
+ db.exec("SAVEPOINT quotaFixture")
  for(let i=0;i<50;i++)db.exec("INSERT INTO events(action) VALUES('upload')")
  assert.equal((await send()).status,429)
+ db.exec("ROLLBACK TO quotaFixture; RELEASE quotaFixture")
 })
 test('configured verification rejects missing token before saving',async()=>{
  const r=await api(request('/api/endorsements',{consent:true,name:'A',relationship:'Friend',message:'hi'}),{...e,TURNSTILE_SECRET:'mock'})
@@ -333,4 +340,49 @@ test('endorsements arrive in HTML with one query and only approved escaped conte
   assert.doesNotMatch(result.html,/Endorsements preview|pending-secret|<script>/)
   assert.equal(result.html.split('<div class="endorsement-list">')[1].split('</section>')[0],body.split('<div class="endorsement-list">')[1].split('</section>')[0])
  }finally{db.exec('DELETE FROM reviews WHERE id IN (901,902)')}
+})
+
+
+test('large archive returns only the requested rows and searches complete text',async()=>{
+ await call('/admin/list')
+ db.exec('SAVEPOINT perf')
+ try{
+  const insert=db.prepare("INSERT INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,'private',?,?,'The Gap','2027-01-01','[]',1,1)")
+  for(let i=0;i<500;i++)insert.run('10000000-0000-4000-8000-'+String(i).padStart(12,'0'),'journal','Note '+i,'green '.repeat(240)+(i===499?'needle499':''))
+  for(let i=0;i<12;i++)insert.run('20000000-0000-4000-8000-'+String(i).padStart(12,'0'),'work','Work '+i,'red '.repeat(250)+(i===11?'rareword':''))
+  const html=await page('/journal.html?page=2')
+  const cards=s=>[...s.matchAll(/<a [^>]*class="(?:journey-row|latest-item)/g)].length
+  assert.equal(cards(html),4)
+  assert.ok(!html.includes('needle499'))
+  assert.ok(html.includes('total=505'))
+  assert.ok(html.includes('journey-10000000-0000-4000-8000-000000000008'))
+  const deep=await page('/journal.html?entry=10000000-0000-4000-8000-000000000499')
+  assert.match(deep,/needle499/)
+  assert.equal(cards(await page('/journal.html?q=needle499')),1)
+  assert.equal(cards(await page('/journal.html?q=doesnotexist')),0)
+  assert.equal(cards(await page('/journal.html?page=127')),1)
+  assert.equal(cards(await page('/work.html')),3)
+  assert.equal(cards(await page('/work.html?view=all&page=2')),6)
+  assert.equal(cards(await page('/work.html?view=all&q=rareword')),1)
+  assert.equal(cards(await page('/concepts.html?view=all&page=2')),1)
+  const home=await page('/')
+  assert.doesNotMatch(home,/fetch\(card.pathname\)|needle499/)
+  for(const s of [html,home,await page('/work.html?view=all'),await page('/concepts.html')]){
+   for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])
+  }
+  const old=renderDates(readFileSync('../journal.html','utf8'),'journal',db.prepare("SELECT * FROM posts WHERE kind='journal' AND published=1").all())
+  console.log('Journal HTML bytes:',Buffer.byteLength(old),Buffer.byteLength(html))
+ }finally{db.exec('ROLLBACK TO perf; RELEASE perf')}
+})
+test('optional small display copy is separate from original and full display file',async()=>{
+ const small=Buffer.from('UklGRjwAAABXRUJQVlA4IDAAAADQAQCdASoCAAIAAgA0JaACdLoB+AADsAD+8MQL/yC5YXXI1/8gP+QH/ID/+PIAAAA=','base64')
+ const bytes=Buffer.concat([small,Buffer.from('original')])
+ const files=new Map()
+ const env={...e,PHOTOS:{list:async()=>({objects:[]}),put:async(k,b)=>files.set(k,Buffer.from(b)),get:async k=>files.has(k)?{body:files.get(k)}:null},IMAGES:{input:()=>({output:async()=>({response:()=>new Response(small,{headers:{'Content-Type':'image/webp'}})})})}}
+ const req=new Request('https://test.local/admin/upload?small='+small.length,{method:'POST',headers:{'Content-Length':String(bytes.length)},body:bytes})
+ const {id}=await (await api(req,env)).json()
+ assert.equal(files.get('original/'+id).toString(),'original')
+ assert.deepEqual(files.get('small/'+id),small)
+ assert.ok(files.has('web/'+id))
+ assert.equal((await api(request('/image/'+id+'?size=small'),env)).status,404)
 })

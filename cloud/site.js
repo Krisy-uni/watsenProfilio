@@ -1,3 +1,4 @@
+import {archive} from './archive.js'
 import {publicReviews,reviewPage} from './review-page.js'
 import {pages,defaults,applyIntro,readIntro} from './intro.js'
 import {init,inventory} from './safety.js'
@@ -12,7 +13,7 @@ export async function api(req,e){
  const p=new URL(req.url).pathname,m=req.method
  if(!e.PHOTOS&&(p.startsWith('/image/')||p.startsWith('/admin/image/')||p==='/admin/upload'))return json({error:'图片存储未启用'},503)
  const sql=(q,...v)=>v.length?e.DB.prepare(q).bind(...v):e.DB.prepare(q)
- if(p.startsWith('/admin/')||p.startsWith('/image/'))await init(e.DB)
+ if(p.startsWith('/admin/'))await init(e.DB)
  const actor=e.actor||'admin'
  // Read the prior public version in the same transaction as the write.
  const withdraw=(action,id)=>sql(`INSERT INTO events(actor,action,target)
@@ -71,12 +72,27 @@ export async function api(req,e){
    const {results}=await sql("SELECT id,name,relationship,message,consent_at FROM reviews WHERE state='approved' ORDER BY id DESC").all()
    return json(publicReviews(results))
   }
+  if(p==='/admin/cards')return json({posts:(await sql("SELECT id,day,kind,title,published,substr(zh,1,30) AS zh FROM posts ORDER BY updated DESC").all()).results})
+  if(p==='/admin/reviews')return json({reviews:(await sql("SELECT id,name,relationship,message,state FROM reviews WHERE state!='rejected' ORDER BY id DESC").all()).results})
+  if(p==='/admin/post'){
+   const row=await sql('SELECT * FROM posts WHERE id=?',new URL(req.url).searchParams.get('id')||'').first()
+   return row?json(row):json({error:'内容已不存在，请刷新列表'},404)
+  }
   if(p==='/admin/list')return json({posts:(await sql('SELECT * FROM posts ORDER BY updated DESC').all()).results,reviews:(await sql("SELECT * FROM reviews WHERE state!='rejected' ORDER BY id DESC").all()).results})
   const id=p.split('/').pop()
   if(uuid(id)&&(p==='/image/'+id||p==='/admin/image/'+id)){
    if(p.startsWith('/image/')&&!await sql("SELECT 1 FROM posts,json_each(posts.photos) WHERE published=1 AND value=? UNION ALL SELECT 1 FROM page_intro WHERE json_extract(data,'$.photo')=? LIMIT 1",id,id).first())return json({},404)
-   const f=await e.PHOTOS.get('web/'+id)
-   return f?new Response(f.body,{headers:{'Content-Type':'image/webp','Cache-Control':'private, no-store'}}):json({},404)
+   const small=new URL(req.url).searchParams.get('size')==='small'
+   const isPublic=p.startsWith('/image/')
+   const headers={'Content-Type':'image/webp','Cache-Control':'private, no-store'}
+   if(isPublic){
+    // UUIDs are immutable. Always check publication before validating a cached copy.
+    headers['Cache-Control']='private, no-cache, must-revalidate'
+    headers.ETag='"'+id+(small?'-small':'')+'"'
+    if(req.headers.get('If-None-Match')===headers.ETag)return new Response(null,{status:304,headers})
+   }
+   const f=(small&&await e.PHOTOS.get('small/'+id))||await e.PHOTOS.get('web/'+id)
+   return f?new Response(f.body,{headers}):json({},404)
   }
   return json({},404)
  }
@@ -84,7 +100,8 @@ export async function api(req,e){
  if(p==='/admin/upload'){
   if(!e.IMAGES)return json({error:'图片转换未启用'},503)
   const n=Number(req.headers.get('Content-Length'))
-  if(!n||n>20000000)return json({error:'单张照片需在 20 MB 以内'},413)
+  const size=Number(new URL(req.url).searchParams.get('small'))
+  if(!Number.isSafeInteger(n)||!Number.isInteger(size)||size<0||size>1500000||size>=n||n-size>20000000)return json({error:'单张照片需在 20 MB 以内'},413)
   const id=crypto.randomUUID()
   if(!await quota('upload',50,id))return json({error:'今天已尝试上传 50 次，请明天再试'},429)
   await sql('INSERT INTO reservations(id,bytes) VALUES(?,?)',id,n+20000000).run()
@@ -92,7 +109,14 @@ export async function api(req,e){
   const {total}=await inventory(e.PHOTOS)
   const {reserved}=await sql("SELECT coalesce(sum(bytes),0) reserved FROM reservations WHERE stamp>=datetime('now','-1 hour')").first()
   if(total+reserved>9000000000)return json({error:'接近 9 GB，已暂停上传'},413)
-  await e.PHOTOS.put('original/'+id,req.body)
+  if(size){
+   const input=await req.arrayBuffer()
+   if(input.byteLength!==n)return bad()
+   let thumb
+   try{thumb=publicWebP(input.slice(0,size))}catch{return bad()}
+   await e.PHOTOS.put('original/'+id,input.slice(size))
+   try{await e.PHOTOS.put('small/'+id,thumb)}catch{await e.PHOTOS.delete('original/'+id);throw Error()}
+  }else await e.PHOTOS.put('original/'+id,req.body)
   try{
    const original=await e.PHOTOS.get('original/'+id)
    const converted=await e.IMAGES.input(original.body).output({format:'image/webp',quality:88})
@@ -104,6 +128,7 @@ export async function api(req,e){
    return json({id,warning:total+reserved>=8000000000})
   }catch{
    await e.PHOTOS.delete('original/'+id)
+   if(size)await e.PHOTOS.delete('small/'+id)
    return json({error:'无法转换这张照片，请保留原片并重试'},422)
   }
   }finally{await sql('DELETE FROM reservations WHERE id=?',id).run()}
@@ -264,24 +289,46 @@ export async function publicPage(req,e){
   const html=reviewPage(applyIntro(await asset.text(),intro),rows.results)
   return new Response(html,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}})
  }
- let intro=null
- if(page!=='story'){
-  await init(e.DB)
-  intro=(await readIntro(e.DB,page)).data
+ const output=html=>new Response(responsive(html),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-cache'}})
+ const template=async name=>e.ASSETS.fetch(new URL('/'+name+'.html',url).href)
+ if(page==='story'){
+  const row=await e.DB.prepare('SELECT '+fields+' FROM posts WHERE published=1 AND id=?').bind(url.searchParams.get('id')||'').first()
+  if(!row)return new Response('Not found',{status:404})
+  const asset=await template(row.kind==='work'?'project':'design-mediterranean-courtyard')
+  if(!asset.ok)return asset
+  return output(render(await asset.text(),page,[row]))
  }
- if(![...kinds,'index','story'].includes(page)){
-  const asset=await e.ASSETS.fetch(new URL('/'+page+'.html',url).href)
-  if(!asset.ok||!intro)return asset
-  return new Response(applyIntro(await asset.text(),intro),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-cache'}})
- }
- const id=url.searchParams.get('id')
- const condition=page==='story'?' AND id=?':page==='index'?'':' AND kind=?'
- let query=e.DB.prepare('SELECT '+fields+' FROM posts WHERE published=1'+condition+' ORDER BY day DESC,updated DESC')
- if(condition)query=query.bind(page==='story'?id||'':page)
- const {results}=await query.all()
- if(page==='story'&&!results.length)return new Response('Not found',{status:404})
- const template=page==='story'?(results[0].kind==='work'?'project':'design-mediterranean-courtyard'):page
- const asset=await e.ASSETS.fetch(new URL('/'+template+'.html',url).href)
- if(!asset.ok)return asset
- return new Response(applyIntro(render(await asset.text(),page,results),intro),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-cache'}})
+ const latest=page==='index'?e.DB.prepare(`SELECT id,kind,title,substr(body,1,600) AS body,location,day,photos,featured FROM posts
+   WHERE id IN (${kinds.map(()=>'(SELECT id FROM posts WHERE published=1 AND kind=? ORDER BY day DESC,updated DESC,id LIMIT 1)').join(',')})`).bind(...kinds).all():null
+ const [asset,intro,home]=await Promise.all([
+  template(page).then(async res=>{
+   if(!res.ok)return res
+   const html=await res.text()
+   return kinds.includes(page)?archive(e.DB,page,html,url.searchParams):html
+  }),readIntro(e.DB,page),latest])
+ if(typeof asset!=='string')return asset
+ let html=asset
+ if(home)html=render(html,page,home.results).replace(/<script>\s*\/\/ Static previews[\s\S]*?<\/script>/,'')
+
+ return output(applyIntro(html,intro.data))
+}
+
+// Keep src as the full-size URL for the photo viewer. Use smaller files for cards.
+export function responsive(html){
+ return html.replace(/<img\b[^>]*>/g,tag=>{
+  if(tag.includes('srcset='))return tag
+  const src=tag.match(/src="([^"]+)"/)?.[1]
+  if(!src)return tag
+  const hero=/hero-image/.test(tag)
+  if(src.startsWith('https://images.unsplash.com/')&&src.includes('w=')&&!tag.includes('srcset=')){
+   const small=src.replace(/w=\d+/,'w=800')
+   tag=tag.replace('<img','<img sizes="(max-width:680px) 100vw, 550px" srcset="'+small+' 800w, '+src+' '+src.match(/w=(\d+)/)[1]+'w"')
+  }
+  if(hero)tag=tag.replace('<img','<img fetchpriority="high"')
+  if(src.startsWith('assets/footer-')&&!tag.includes('loading='))return tag.replace('<img','<img loading="lazy"')
+  if(!/^\/image\/[a-f0-9-]{36}$/.test(src))return tag
+  if(!hero&&tag.includes('latest-image')&&!html.includes('class="project-story"')&&!html.includes('class="journey-list"'))return tag.replace('<img','<img decoding="async"').replace('src="'+src+'"','src="'+src+'?size=small"')
+  const sizes=hero?'(max-width:680px) 100vw, 550px':tag.includes('latest-image')?'(max-width:680px) 90vw, 460px':'100vw'
+  return tag.replace('<img','<img decoding="async" sizes="'+sizes+'" srcset="'+src+'?size=small 960w, '+src+' 1920w"')
+ })
 }

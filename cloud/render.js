@@ -6,7 +6,7 @@ function displayDay(day){
  return date&&months[month-1]?[date,months[month-1],year].join(' '):''
 }
 const categories={journal:'Plant Note',work:'Garden Project',concepts:'Design Idea'}
-function card(row,note=false,home=false){
+export function card(row,note=false,home=false){
  const {id,kind,title,body,featured,location,day}=row
  const cover=JSON.parse(row.photos)[0]
  const img=cover?image(cover,title):''
