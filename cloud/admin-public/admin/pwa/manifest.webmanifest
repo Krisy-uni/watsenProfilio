@@ -1,0 +1,15 @@
+{
+  "id": "/admin",
+  "name": "Admin",
+  "short_name": "Admin",
+  "description": "Watsen Space private management app",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#f7f4ee",
+  "icons": [
+    {"src": "/admin/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/admin/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

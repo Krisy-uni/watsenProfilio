@@ -1,5 +1,6 @@
 import {createRemoteJWKSet,jwtVerify} from 'jose'
 import admin from './admin.js'
+import {adminPwaAsset,isAdminPwaAsset} from './admin-pwa.js'
 import {publicPage,api} from './site.js'
 let keys,issuer
 async function authenticated(req,e){
@@ -23,6 +24,7 @@ export default {async fetch(req,e){
    const actor=await authenticated(req,e)
    if(!actor)return new Response('Access required',{status:403})
    e={...e,actor}
+   if(isAdminPwaAsset(p))return await adminPwaAsset(req,e.PWA_ASSETS)
    if(req.method!=='GET'&&(req.headers.get('Origin')!==u.origin||req.headers.get('X-Watsen')!=='1'))return new Response(null,{status:403})
    if(p==='/admin')return new Response(admin,{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store','X-Frame-Options':'DENY'}})
   }

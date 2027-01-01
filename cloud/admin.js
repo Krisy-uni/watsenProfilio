@@ -1,5 +1,12 @@
 export default `<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Watsen Space · 管理</title>
+<meta name="theme-color" content="#f7f4ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Admin">
+<link rel="manifest" href="/admin/pwa/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" sizes="180x180" href="/admin/pwa/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/admin/pwa/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/admin/pwa/icon-16.png">
 <style>
 *{box-sizing:border-box}body{max-width:750px;margin:auto;padding:20px;background:#f7f4ee;color:#07382d;font:16px/1.65 system-ui}header,nav,#photos{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header{justify-content:space-between}header img{width:120px;mix-blend-mode:darken}button,a{color:inherit;cursor:pointer}button,input,select,textarea{font:inherit;border-radius:9px;border:1px solid #c5cdc2;padding:9px 12px;background:#fffefa}button{color:#07382d}button:hover,.primary{background:#07382d;color:white}input:not([type=checkbox]),textarea,select{display:block;width:100%;margin:5px 0 14px}article,form{border-top:1px solid #d9dbcd;padding:16px 0}article{white-space:pre-wrap;overflow-wrap:anywhere}article img{width:100%}button{margin:4px 3px 4px 0}#photos img{width:84px;height:84px;object-fit:contain;display:block}output{display:block;position:sticky;top:0;background:#f7f4ee;color:#854129}h2{font-size:20px}small{color:#586855}
 #sample{padding:0;border:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#e4e5df;color:inherit}
