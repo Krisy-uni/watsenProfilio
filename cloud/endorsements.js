@@ -83,7 +83,7 @@
       const samples=rows.filter(row=>row.sample).length;
       status.textContent=!rows.length?'No endorsements have been published yet.':
         samples===rows.length?'Sample entries for layout preview · Not real endorsements':
-        samples?'Entries marked “Sample profile” are for layout preview only.':'';
+        '';
       status.hidden=!status.textContent;
     }catch{list.replaceChildren();status.hidden=false;status.textContent='Endorsements are temporarily unavailable. Please try again later.'}
   }
