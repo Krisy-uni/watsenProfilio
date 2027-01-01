@@ -291,11 +291,6 @@ async function openIntro(page){
  field('title','主标题',160)
  field('body','英文介绍',4000,6)
  if(original.note)field('note','补充说明',1000,3)
- button(box,'将中文介绍翻译成澳洲英语',async()=>{
-  if(!data.body.trim()||!confirm('将介绍发送给 Workers AI 翻译？请先移除隐私信息。'))return
-  const result=await call('translate',{zh:data.body,kind:page})
-  controls.body.value=data.body=result.body
- })
  let refresh=()=>{}
  if(src){
   const img=add('img')
@@ -308,12 +303,13 @@ async function openIntro(page){
    const file=upload.files[0];upload.value=''
    if(!file)return
    if(file.size>20000000)throw Error('单张照片需在 20 MB 以内')
+   statusLine.textContent='照片上传中…'
    const result=await call('upload',file,true)
-   data.photo=result.id;data.alt=controls.alt.value='';refresh();refreshUsage()
+   data.photo=result.id;data.alt='';refresh();refreshUsage()
    statusLine.textContent='新照片已上传，发布后才会替换网站照片'
   })
-  button(box,'用回初始照片',()=>{data.photo='';controls.alt.value=data.alt=original.alt;refresh()})
-  field('alt','图片说明（供屏幕阅读器使用）',250)
+  button(box,'用回初始照片',()=>{data.photo='';data.alt=original.alt;refresh()})
+  add('small','选图后自动上传，点击「发布修改」后才会在网站显示。')
  }
  const bar=add('nav')
  button(bar,'预览介绍',async()=>{
