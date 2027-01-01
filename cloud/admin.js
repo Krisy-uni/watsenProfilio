@@ -18,6 +18,8 @@ button[data-done]{background:#e2efe6;color:#07382d;border-color:#68947d}
 footer{margin-top:28px;border-top:1px solid #d9dbcd;padding:14px 0;text-align:center}
 h2 + nav button[aria-current=page]{color:white;background:#07382d;box-shadow:0 3px 8px #07382d25}
 details{margin:12px 0}summary{cursor:pointer}details article{padding:12px;background:#fffaf4}
+@media(max-width:480px){#sample nav{padding:6px 3px;gap:3px}#sample nav button{padding:8px 6px;margin:0}}
+#previewStatus:empty{display:none}#previewStatus{color:#854129}
 </style>
 <header><img src="https://www.watsenspace.workers.dev/assets/watsen-space.png" alt="Watsen Space"><nav><a href="https://www.watsenspace.workers.dev/">查看网站</a><button type="button" id="logout">退出登录</button></nav></header>
 <h2>我的内容</h2><nav><button id="new">＋ 新建</button><button id="list">我的内容</button><button id="intro">页面介绍</button><button id="reviews">评价审核</button></nav>
@@ -32,7 +34,7 @@ details{margin:12px 0}summary{cursor:pointer}details article{padding:12px;backgr
 <label>地点<input name="location" placeholder="The Gap, QLD"></label><label>发表日期<input type="date" name="day"></label>
 <label><input type="checkbox" name="featured"> 设为精选项目或设计</label>
 <nav><button id="draft">保存为草稿</button><button id="preview">发布效果预览</button><button class="primary" id="publish">发布</button></nav>
-</form><footer><small aria-live="polite" id="usage">照片存储空间　正在读取…</small></footer><dialog id="sample" aria-label="发布效果预览"><nav><button id="resume">← 返回编辑</button><button id="actual" aria-pressed="true">全宽</button><button id="phone" aria-pressed="false">手机</button><small>仅预览 · 未发布</small></nav><iframe title="发布效果" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
+</form><footer><small aria-live="polite" id="usage">照片存储空间　正在读取…</small></footer><dialog id="sample" aria-label="发布效果预览"><nav><button id="resume">← 返回编辑</button><button id="actual" aria-pressed="true">全宽</button><button id="phone" aria-pressed="false">手机</button><button id="previewPublish" class="primary">发布</button><small role="status" id="previewStatus"></small></nav><iframe title="发布效果" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></dialog>
 <script>
 const $=s=>document.querySelector(s), form=$('form'), panel=$('section'), statusLine=$('output'), fields=form.elements
 let id='',photos=[],busy=false,live=false
@@ -227,7 +229,19 @@ $('#preview').onclick=action(async()=>{
  const {html}=await call('preview',row)
  showPreview(html,row)
 })
-function showPreview(html,row){
+function showPreview(html,row,publish=async()=>{
+ if(!confirm('确认将这篇内容发布到网站？'))return false
+ await save(true)
+ return true
+}){
+ const submit=$('#previewPublish'),msg=$('#previewStatus')
+ msg.textContent=''
+ submit.onclick=action(async()=>{
+  submit.disabled=true;submit.textContent='发布中…';msg.textContent=''
+  try{if(await publish())preview.close()}
+  catch(err){msg.textContent=err.message}
+  finally{submit.disabled=false;submit.textContent='发布'}
+ })
  frame.onload=()=>{
   const d=frame.contentDocument,find=q=>d.querySelector(q)
   if(!find('.watsen-paper,.endorsement-paper'))return
@@ -314,19 +328,21 @@ async function openIntro(page){
  const bar=add('nav')
  button(bar,'预览介绍',async()=>{
   const {html}=await call('intro',{page,data,revision,mode:'preview'})
-  showPreview(html,{kind:'intro'})
+  showPreview(html,{kind:'intro'},publishIntro)
  })
  button(bar,'撤销本次修改',()=>{
   data=JSON.parse(baseline)
   for(const k in controls)controls[k].value=data[k]
   refresh()
  })
- button(bar,'发布修改',async()=>{
+ async function publishIntro(){
   if(!confirm('确认更新 '+introNames[page]+' 的页面介绍？'))return
   const result=await call('intro',{page,data,revision,mode:'publish'})
   revision=result.revision;baseline=JSON.stringify(data)
   statusLine.textContent=result.unchanged?'内容没有变化':'已更新 '+introNames[page]+' 的页面介绍'
- }).className='primary'
+  return true
+ }
+ button(bar,'发布修改',publishIntro).className='primary'
  add('small','仅发布后生效。离开前请确认已发布需要保留的修改。')
 }
 $('#intro').onclick=action(()=>openIntro('index'))
@@ -336,7 +352,7 @@ async function save(published){
  const row=Object.fromEntries(new FormData(form))
  const result=await call('save',{...row,id,photos,featured:fields.featured.checked,published})
  id=result.id;live=published;showPage('list','编辑内容');statusLine.textContent=published?'已发布':'草稿已保存'
- if(published)await list()
+ if(published)try{await list()}catch{statusLine.textContent='已发布，列表刷新失败，请稍后查看我的内容'}
 }
 $('#draft').onclick=action(()=>save(false));$('#publish').onclick=action(()=>save(true))
 $('#new').onclick=action(()=>edit());$('#reviews').onclick=action(()=>list(true));$('#list').onclick=action(()=>list())
