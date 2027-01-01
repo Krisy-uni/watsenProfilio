@@ -12,17 +12,39 @@ export async function api(req,e){
  const sql=(q,...v)=>v.length?e.DB.prepare(q).bind(...v):e.DB.prepare(q)
  if(p.startsWith('/admin/'))await init(e.DB)
  const actor=e.actor||'admin'
- const audit=(action,id)=>sql('INSERT INTO events(actor,action,target) VALUES(?,?,?)',actor,action,id)
+ // Read the prior public version in the same transaction as the write.
+ const withdraw=(action,id)=>sql(`INSERT INTO events(actor,action,target)
+  SELECT ?,?,json_object('id',id,'kind',kind,'title',title) FROM posts WHERE id=? AND published=1`,actor,action,id)
+ const publication=(id,b)=>sql(`WITH incoming(id,kind,title,body,location,day,photos,featured) AS
+  (VALUES(?,?,?,?,?,?,?,?)), difference AS (
+   SELECT n.id,n.kind,n.title,p.published,
+    trim((CASE WHEN p.title!=n.title THEN '标题、' ELSE '' END)||
+         (CASE WHEN p.body!=n.body THEN '正文、' ELSE '' END)||
+         (CASE WHEN p.photos!=n.photos THEN '照片、' ELSE '' END)||
+         (CASE WHEN p.kind!=n.kind THEN '栏目、' ELSE '' END)||
+         (CASE WHEN p.location!=n.location THEN '地点、' ELSE '' END)||
+         (CASE WHEN p.day!=n.day THEN '发表日期、' ELSE '' END)||
+         (CASE WHEN p.featured!=n.featured THEN '精选状态、' ELSE '' END),'、') AS changes
+   FROM incoming n LEFT JOIN posts p ON n.id=p.id)
+  INSERT INTO events(actor,action,target)
+  SELECT ?,CASE WHEN published=1 THEN 'update'
+   WHEN EXISTS(SELECT 1 FROM events e WHERE e.action='withdraw' AND
+    CASE WHEN json_valid(e.target) THEN json_extract(e.target,'$.id') END=d.id) THEN 'republish'
+   ELSE 'publish' END,
+   json_object('id',id,'title',title,'kind',kind,'changes',CASE WHEN published=1 THEN changes END)
+  FROM difference d WHERE coalesce(published,0)=0 OR changes!=''`,
+  id,b.kind,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,actor)
  const quota=async(action,limit,id)=>{const r=await sql("INSERT INTO events(actor,action,target) SELECT ?,?,? WHERE (SELECT count(*) FROM events WHERE action=? AND stamp>=datetime('now','+10 hours','start of day','-10 hours'))<?",actor,action,id,action,limit).run();return (r.meta||r).changes===1}
  const archive=(action,id)=>sql("INSERT INTO history(action,snapshot) SELECT ?,json_object('id',id,'title',title,'kind',kind,'zh',zh,'body',body,'location',location,'day',day,'photos',photos,'featured',featured) FROM posts WHERE id=?",action,id)
  const recent="stamp>=datetime('now','-30 days')"
  if(m==='GET'){
   if(p==='/admin/history')return json((await sql("SELECT v,action,stamp,json_extract(snapshot,'$.title') AS title FROM history WHERE "+recent+" ORDER BY v DESC LIMIT 500").all()).results)
-  if(p==='/admin/events')return json((await sql(`SELECT e.stamp,e.action,
+  if(p==='/admin/events')return json((await sql(`SELECT e.stamp,e.action,e.actor,
+   CASE WHEN json_valid(e.target) THEN json_extract(e.target,'$.changes') END AS changes,
    CASE WHEN json_valid(e.target) THEN json_extract(e.target,'$.title') ELSE p.title END AS title,
    CASE WHEN json_valid(e.target) THEN json_extract(e.target,'$.kind') ELSE p.kind END AS kind
    FROM events e LEFT JOIN posts p ON p.id=e.target AND p.published=1
-   WHERE e.action='publish' ORDER BY e.rowid DESC LIMIT 100`).all()).results)
+   WHERE e.action IN ('publish','update','withdraw','republish','remove_live') ORDER BY e.rowid DESC LIMIT 100`).all()).results)
   if(p==='/admin/storage'){
    const {total}=await inventory(e.PHOTOS)
    return json({total})
@@ -149,7 +171,7 @@ export async function api(req,e){
   }
  }
  if(p==='/admin/delete'&&uuid(b.id)){
-  await e.DB.batch([archive('delete',b.id),sql('DELETE FROM posts WHERE id=?',b.id)])
+  await e.DB.batch([archive('delete',b.id),withdraw('remove_live',b.id),sql('DELETE FROM posts WHERE id=?',b.id)])
   return json({})
  }
  if(p==='/admin/restore'&&Number.isInteger(b.v)){
@@ -164,8 +186,7 @@ export async function api(req,e){
   if(!uuid(id)||!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(uuid)||
     !/^\d{4}-\d\d-\d\d$/.test(b.day)||!['title','body','zh','location'].every(k=>typeof b[k]==='string'&&b[k].length<=30000))return bad()
   if(b.published&&(!valid(b.title,200)||!valid(b.body,30000)))return json({error:'发布前需要英文标题、英文正文'},400)
-  await e.DB.batch([archive('edit',id),sql('INSERT OR REPLACE INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,?,?,?,?,?,?,?,?)',id,b.kind,b.zh,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,+!!b.published),
-   ...(b.published?[audit('publish',JSON.stringify({id,title:b.title,kind:b.kind}))]:[])])
+  await e.DB.batch([archive('edit',id),b.published?publication(id,b):withdraw('withdraw',id),sql('INSERT OR REPLACE INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,?,?,?,?,?,?,?,?)',id,b.kind,b.zh,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,+!!b.published)])
   return json({id})
  }
  return json({},404)

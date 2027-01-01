@@ -240,7 +240,22 @@ for(const [path,label] of [['history','回收站与版本'],['events','发布记
   for(const row of data){
    const item=document.createElement('article');panel.append(item)
    item.textContent=new Date(row.stamp.replace(' ','T')+'Z').toLocaleString('zh-CN',{timeZone:'Australia/Brisbane'})+' · '
-   if(path==='events')item.append(({journal:'Journal',work:'Work',concepts:'Designs'}[row.kind]||'已发布')+' · '+(row.title||'旧记录未保留标题'))
+   if(path==='events'){
+    const action={publish:'发布',update:'修改并发布',withdraw:'下架',republish:'重新发布',remove_live:'下架并移入回收站'}[row.action]
+    const kind={journal:'Journal',work:'Work',concepts:'Designs'}[row.kind]
+    item.append([action,kind].filter(Boolean).join(' · '))
+    const title=document.createElement('div')
+    title.textContent=row.title||'旧记录未保留标题'
+    const by=document.createElement('small')
+    by.textContent='操作人：'+(row.actor&&row.actor!=='admin'?row.actor:'未记录')
+    item.append(title)
+    if(row.changes){
+     const changes=document.createElement('div')
+     changes.textContent='修改了'+row.changes
+     item.append(changes)
+    }
+    item.append(by)
+   }
    else{
     item.append((row.action==='delete'?'回收站':'旧版本')+' · '+(row.title||'未命名')+' ')
     button(item,'恢复为草稿',async()=>{await call('restore',{v:row.v});await list();statusLine.textContent='已恢复为新草稿'})

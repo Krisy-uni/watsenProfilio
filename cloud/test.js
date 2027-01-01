@@ -43,7 +43,7 @@ for(const kind of ['work','journal','concepts'])test(kind+' draft, publish, prev
 test('missing key preserves draft',async()=>assert.equal((await api(request('/admin/translate',{zh:'测试'}),e)).status,503))
 import worker from './worker.js'
 test('missing or invalid access credentials fail closed',async()=>{
- for(const path of ['/admin','/admin/list','/admin/save','/admin/upload','/admin/translate','/admin/review']){
+ for(const path of ['/admin','/admin/list','/admin/events','/admin/save','/admin/upload','/admin/translate','/admin/review']){
   const req=request(path)
   assert.equal((await worker.fetch(req,e)).status,403)
   req.headers.set('Cf-Access-Jwt-Assertion','invalid')
@@ -98,7 +98,7 @@ test('recover as separate unpublished draft and expire versions',async()=>{
  const [v]=await call('/admin/history')
  const {id}=await (await api(request('/admin/restore',{v:v.v}),{...e,PHOTOS:{}})).json()
  assert.equal(db.prepare('SELECT published FROM posts WHERE id=?').get(id).published,0)
- assert.ok((await call('/admin/events')).every(x=>x.action==='publish'))
+ assert.ok((await call('/admin/events')).every(x=>x.action!=='restore'))
  db.exec("UPDATE history SET stamp=datetime('now','-31 days')")
  assert.equal((await api(request('/admin/restore',{v:v.v}),e)).status,404)
 })
@@ -242,7 +242,25 @@ test('only successful publications are recorded, preserving titles across edits'
  await call('/admin/save',{...row,id,published:true,title:'Second'})
  await call('/admin/save',{...row,id,title:'Private draft'})
  const records=await call('/admin/events')
- assert.deepEqual(records.slice(0,2).map(r=>r.title),['Second','First'])
- assert.ok(records.every(r=>r.action==='publish'))
- assert.equal(db.prepare('SELECT count(*) n FROM events').get().n,before+2)
+ assert.deepEqual(records.slice(0,3).map(r=>r.title),['Second','Second','First'])
+ assert.deepEqual(records.slice(0,3).map(r=>r.action),['withdraw','update','publish'])
+ assert.equal(records[1].changes,'标题')
+ assert.equal(db.prepare('SELECT count(*) n FROM events').get().n,before+3)
+})
+test('publication changes use verified actors and ignore drafts, private edits and unchanged clicks',async()=>{
+ const first='one@example.org',second='two@example.org'
+ const save=async(actor,row)=>(await api(request('/admin/save',row),{...e,actor})).json()
+ const row={title:'Garden',kind:'work',day:'2026-12-31',zh:'',body:'First',location:'',photos:[],published:true,actor:'spoof'}
+ const {id}=await save(first,row)
+ await save(second,{...row,id,zh:'私人草稿'})
+ await save(second,{...row,id,body:'New',location:'The Gap'})
+ await save(first,{...row,id,published:false})
+ await save(second,{...row,id,published:false})
+ await save(first,{...row,id})
+ await api(request('/admin/delete',{id}),{...e,actor:second})
+ const records=(await call('/admin/events')).slice(0,5)
+ assert.deepEqual(records.map(r=>r.action),['remove_live','republish','withdraw','update','publish'])
+ assert.deepEqual(records.map(r=>r.actor),[second,first,first,second,first])
+ assert.equal(records[3].changes,'正文、地点')
+ assert.ok(!JSON.stringify(records).includes('私人草稿'))
 })
