@@ -262,6 +262,7 @@ function renderNote(){
     showPage(desiredPage);
   }
   const body=document.getElementById('note-body');
+  body.querySelectorAll('video').forEach(v=>v.pause());
   document.getElementById('note-image').replaceChildren(notes[index].querySelector('img').cloneNode(true));
   body.replaceChildren(notes[index].querySelector('.journey-copy').cloneNode(true));
   const fullNote = document.getElementById(notes[index].hash.slice(1) + '-body');
@@ -285,6 +286,7 @@ function dismissNote(event){
 back.onclick=dismissNote;
 viewer.querySelector('.note-close').onclick=dismissNote;
 viewer.oncancel=dismissNote;
+viewer.addEventListener('close',()=>viewer.querySelectorAll('video').forEach(v=>v.pause()));
 viewer.onclick=event=>{
   if(event.target!==viewer)return;
   const r=viewer.getBoundingClientRect();

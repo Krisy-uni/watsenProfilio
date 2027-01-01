@@ -233,7 +233,7 @@ test('admin has an explicit confirmed Access sign-out and refreshes restored pag
  assert.ok(admin.includes('if(event.persisted)location.reload()'))
 })
 test('admin storage footer shows usage without a separate panel or object identifiers',async()=>{
- assert.ok(admin.includes('<footer><small aria-live="polite" id="usage">照片存储空间'))
+ assert.ok(admin.includes('<footer><small aria-live="polite" id="usage">媒体存储空间'))
  assert.ok(!admin.includes("['storage','照片空间']"))
  const PHOTOS={list:async()=>({objects:[{key:'original/private',size:80000000},{key:'web/private',size:40000000}]})}
  const r=await api(request('/admin/storage'),{...e,PHOTOS})
@@ -385,4 +385,71 @@ test('optional small display copy is separate from original and full display fil
  assert.deepEqual(files.get('small/'+id),small)
  assert.ok(files.has('web/'+id))
  assert.equal((await api(request('/image/'+id+'?size=small'),env)).status,404)
+})
+
+// Synthetic silent green frame generated with ffmpeg; no user media.
+import {sanitizeMP4,parseRange} from './video.js'
+import {render,card} from './render.js'
+const testVideo=Buffer.from('AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAOfbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAAfQAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAqB0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAAfQAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAAAwAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAH0AAAIAAABAAAAAAIYbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAFABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABw21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAYNzdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAMABIAAAASAAAAAAAAAABFUxhdmM2MS4xOS4xMDEgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAK/+EAGGdkAAqs2UR7ARAAAAMAEAAAAwFA8SJZYAEABmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAwwAAAAAAAAAAYc3R0cwAAAAAAAAABAAAABQAABAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAADhjdHRzAAAAAAAAAAUAAAABAAAIAAAAAAEAABQAAAAAAQAACAAAAAABAAAAAAAAAAEAAAQAAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAAFAAAAAQAAAChzdHN6AAAAAAAAAAAAAAAFAAAC2gAAAA4AAAAMAAAADAAAAAwAAAAUc3RjbwAAAAAAAAABAAADzwAAAIt1ZHRhAAAAg21ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAAVmlsc3QAAAAqqW5hbQAAACJkYXRhAAAAAQAAAABQUklWQVRFIFRFU1QgVElUTEUAAAAkqXRvbwAAABxkYXRhAAAAAQAAAABMYXZmNjEuNy4xMDMAAAAIZnJlZQAAAxRtZGF0AAACrgYF//+q3EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTEgcmVmPTMgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MzoweDExMyBtZT1oZXggc3VibWU9NyBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MSA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTIga2V5aW50PTI1MCBrZXlpbnRfbWluPTEwIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAJGWIhAAQ//7mwPmWVQ1Xf/ZiPAeAtIuUl4pI6sKIl5Xd7NohwQAAAApBmiRsQ3/+p+5AAAAACEGeQniHfwr5AAAACAGeYXRDfw3oAAAACAGeY2pDfw3p','base64')
+const testPoster=Buffer.from('UklGRk4AAABXRUJQVlA4IEIAAACQAwCdASpAADAAPpFIoEwlpCMiIqgAsBIJZwB2AAAqNMY4fBmAAP7u09//xbn7ddIf//i0OtDrQ0R7zGN5hAAAAAA=','base64')
+test('MP4 metadata is stripped without changing byte offsets; malformed files fail closed',()=>{
+ const bytes=Buffer.from(testVideo)
+ assert.ok(bytes.includes('PRIVATE TEST TITLE'))
+ sanitizeMP4(bytes)
+ assert.equal(bytes.length,testVideo.length)
+ assert.ok(!bytes.includes('PRIVATE TEST TITLE'))
+ assert.throws(()=>sanitizeMP4(Buffer.alloc(100)))
+ assert.deepEqual(parseRange('bytes=-5',100),{offset:95,length:5})
+ assert.equal(parseRange('bytes=100-',100),false)
+})
+test('video upload, draft protection, publication, seeking, poster and withdrawal',async()=>{
+ const objects=new Map()
+ const bucket={
+  list:async()=>({objects:[...objects].map(([key,b])=>({key,size:b.length}))}),
+  put:async(k,v)=>objects.set(k,Buffer.from(v)),
+  head:async k=>objects.has(k)?{size:objects.get(k).length}:null,
+  get:async(k,opts)=>{const b=objects.get(k);if(!b)return null;const r=opts?.range;return {body:r?b.subarray(r.offset,r.offset+r.length):b}},
+  delete:async k=>objects.delete(k)
+ }
+ const env={...e,PHOTOS:bucket}
+ const endpoint='/admin/upload-video?poster='+testPoster.length+'&format=webp'
+ const upload=body=>api(new Request('https://test.local'+endpoint,{method:'POST',body,headers:{'Content-Length':String(body.length)}}),env)
+ assert.equal((await upload(Buffer.concat([testPoster,Buffer.alloc(50)]))).status,422)
+ assert.equal(objects.size,0)
+ const res=await upload(Buffer.concat([testPoster,testVideo]))
+ assert.equal(res.status,200)
+ const {id:ref}=await res.json(),vid=ref.slice(6)
+ assert.ok(ref.startsWith('video:'))
+ const url='/video/'+vid,poster='/video-poster/'+vid
+ const get=(p,headers={},method='GET')=>worker.fetch(new Request('https://test.local'+p,{headers,method}),env)
+ assert.equal((await get(url)).status,404)
+ assert.equal((await get(poster)).status,404)
+ assert.equal((await get('/admin'+url)).status,403)
+ const row={kind:'work',zh:'draft',title:'Video',body:'A garden',location:'Brisbane',day:'2026-12-30',photos:[ref],published:false}
+ const {id}=await (await api(request('/admin/save',row),env)).json()
+ assert.equal((await get(url)).status,404)
+ await api(request('/admin/save',{...row,id,published:true}),env)
+ assert.equal((await get(poster)).headers.get('content-type'),'image/webp')
+ const full=await get(url)
+ assert.equal(full.status,200);assert.equal(full.headers.get('content-type'),'video/mp4')
+ assert.ok(!Buffer.from(await full.arrayBuffer()).includes('PRIVATE TEST TITLE'))
+ const part=await get(url,{Range:'bytes=0-9'})
+ assert.equal(part.status,206);assert.equal(part.headers.get('content-range'),'bytes 0-9/'+testVideo.length)
+ assert.equal((await part.arrayBuffer()).byteLength,10)
+ assert.equal((await get(url,{Range:'bytes=999999-'})).status,416)
+ assert.equal((await get(url,{},'HEAD')).headers.get('content-length'),String(testVideo.length))
+ await api(request('/admin/save',{...row,id,published:false}),env)
+ assert.equal((await get(url,{Range:'bytes=0-9'})).status,404)
+ assert.equal((await get(poster)).status,404)
+})
+test('all three post types keep static covers and render videos only in detail',()=>{
+ const vid='video:00000000-0000-0000-0000-000000000001',photo='00000000-0000-0000-0000-000000000002'
+ for(const kind of ['journal','work','concepts']){
+  const row={id:'test',kind,title:'Garden',body:'Example',photos:JSON.stringify([vid,photo])}
+  const listing=card(row,kind==='journal')
+  assert.ok(listing.includes('/image/'+photo));assert.ok(!listing.includes('<video'))
+  assert.ok(card({...row,photos:JSON.stringify([vid])}).includes('/video-poster/'))
+  const html=render(kind==='journal'?'<div class="journey-list">':'<main></main>',kind==='journal'?'journal':'story',[row])
+  assert.ok(html.includes('<video controls playsinline preload="none"'));assert.ok(!html.includes('autoplay'))
+ }
 })
