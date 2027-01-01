@@ -1,3 +1,4 @@
+import {pages,defaults,applyIntro,readIntro} from './intro.js'
 import {init,inventory} from './safety.js'
 import {publicWebP,human} from './privacy.js'
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
@@ -10,7 +11,7 @@ export async function api(req,e){
  const p=new URL(req.url).pathname,m=req.method
  if(!e.PHOTOS&&(p.startsWith('/image/')||p.startsWith('/admin/image/')||p==='/admin/upload'))return json({error:'图片存储未启用'},503)
  const sql=(q,...v)=>v.length?e.DB.prepare(q).bind(...v):e.DB.prepare(q)
- if(p.startsWith('/admin/'))await init(e.DB)
+ if(p.startsWith('/admin/')||p.startsWith('/image/'))await init(e.DB)
  const actor=e.actor||'admin'
  // Read the prior public version in the same transaction as the write.
  const withdraw=(action,id)=>sql(`INSERT INTO events(actor,action,target)
@@ -38,6 +39,14 @@ export async function api(req,e){
  const archive=(action,id,row)=>sql("INSERT INTO history(action,snapshot) SELECT ?,json_object('id',id,'title',title,'kind',kind,'zh',zh,'body',body,'location',location,'day',day,'photos',photos,'featured',featured) FROM posts WHERE id=?"+(row?" AND (kind,title,zh,body,location,day,photos,featured) IS NOT (?,?,?,?,?,?,?,?)":""),action,id,...(row?[row.kind,row.title,row.zh,row.body,row.location,row.day,JSON.stringify(row.photos),+!!row.featured]:[]))
  const recent="stamp>=datetime('now','-30 days')"
  if(m==='GET'){
+  if(p==='/admin/intro'){
+   const page=new URL(req.url).searchParams.get('page')
+   if(!Object.hasOwn(pages,page))return bad()
+   const html=e.templates.intros[page],original=defaults(html)
+   const {revision,data}=await readIntro(e.DB,page)
+   const src=html.match(/<main\b[\s\S]*?<\/section>/)[0].match(/<img[^>]+src="([^"]+)"/)?.[1]
+   return json({revision,data:data||original,original,src:src?new URL(src,'https://www.watsenspace.workers.dev/').href:''})
+  }
   if(p==='/admin/history'){
    const post=new URL(req.url).searchParams.get('post')
    if(post!==null&&!uuid(post))return bad()
@@ -71,7 +80,7 @@ export async function api(req,e){
   if(p==='/admin/list')return json({posts:(await sql('SELECT * FROM posts ORDER BY updated DESC').all()).results,reviews:(await sql("SELECT * FROM reviews WHERE state!='rejected' ORDER BY id DESC").all()).results})
   const id=p.split('/').pop()
   if(uuid(id)&&(p==='/image/'+id||p==='/admin/image/'+id)){
-   if(p.startsWith('/image/')&&!await sql('SELECT 1 FROM posts,json_each(posts.photos) WHERE published=1 AND value=? LIMIT 1',id).first())return json({},404)
+   if(p.startsWith('/image/')&&!await sql("SELECT 1 FROM posts,json_each(posts.photos) WHERE published=1 AND value=? UNION ALL SELECT 1 FROM page_intro WHERE json_extract(data,'$.photo')=? LIMIT 1",id,id).first())return json({},404)
    const f=await e.PHOTOS.get('web/'+id)
    return f?new Response(f.body,{headers:{'Content-Type':'image/webp','Cache-Control':'private, no-store'}}):json({},404)
   }
@@ -121,6 +130,36 @@ export async function api(req,e){
  if(p==='/admin/review'&&Number.isInteger(b.id)&&['approved','rejected'].includes(b.state)){
   await sql('UPDATE reviews SET state=? WHERE id=?',b.state,b.id).run()
   return json({})
+ }
+ if(p==='/admin/intro'){
+  const {page,revision,mode,data}=b
+  if(!Object.hasOwn(pages,page)||!data||!Number.isSafeInteger(revision))return bad()
+  const template=e.templates.intros[page],original=defaults(template)
+  const limits={label:120,title:160,body:4000,note:1000,photo:36,alt:250}
+  if(!Object.entries(limits).every(([k,n])=>typeof data[k]==='string'&&data[k].length<=n)||!data.title.trim()||!data.body.trim()||(data.photo&&!uuid(data.photo)))return bad()
+  const clean=Object.fromEntries(Object.keys(limits).map(k=>[k,data[k].trim()]))
+  if(!original.alt&&(clean.photo||clean.alt))return bad()
+  if(clean.photo&&!await e.PHOTOS.head('web/'+clean.photo))return json({error:'照片不存在，请重新上传'},400)
+  const saved=JSON.stringify(clean)===JSON.stringify(original)?null:clean
+  if(mode==='preview'){
+   const html=applyIntro(template,saved,true).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
+    .replace(/(href|src)="(styles|assets)\//g,'$1="https://www.watsenspace.workers.dev/$2/')
+   return json({html})
+  }
+  if(mode!=='publish')return bad()
+  const current=await readIntro(e.DB,page)
+  const conflict=()=>json({error:'页面已被其他人更新，请重新打开后修改'},409)
+  if(current.revision!==revision)return conflict()
+  const names={label:'小标题',title:'标题',body:'介绍',note:'补充说明',photo:'照片',alt:'图片说明'}
+  const changes=Object.keys(names).filter(k=>clean[k]!== (current.data||original)[k]).map(k=>names[k]).join('、')
+  if(!changes)return json({revision,unchanged:true})
+  const raw=JSON.stringify(saved)
+  const [result]=await e.DB.batch([
+   revision?sql('UPDATE page_intro SET data=?,revision=revision+1 WHERE page=? AND revision=?',raw,page,revision):
+    sql('INSERT OR IGNORE INTO page_intro(page,data,revision) VALUES(?,?,1)',page,raw),
+   sql("INSERT INTO events(actor,action,target) SELECT ?,'update',? WHERE changes()=1",actor,JSON.stringify({title:pages[page]+' · 页面介绍',changes}))
+  ])
+  return (result.meta||result).changes?json({revision:revision+1}):conflict()
  }
  if(p==='/admin/preview'){
   if(!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(uuid)||
@@ -213,7 +252,17 @@ import {render} from './render.js'
 export async function publicPage(req,e){
  const url=new URL(req.url)
  const page=url.pathname==='/'?'index':url.pathname.slice(1).replace(/\.html$/,'')
- if(![...kinds,'index','story'].includes(page))return e.ASSETS.fetch(req)
+ if(!Object.hasOwn(pages,page)&&page!=='story')return e.ASSETS.fetch(req)
+ let intro=null
+ if(page!=='story'){
+  await init(e.DB)
+  intro=(await readIntro(e.DB,page)).data
+ }
+ if(![...kinds,'index','story'].includes(page)){
+  const asset=await e.ASSETS.fetch(new URL('/'+page+'.html',url).href)
+  if(!asset.ok||!intro)return asset
+  return new Response(applyIntro(await asset.text(),intro),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-cache'}})
+ }
  const id=url.searchParams.get('id')
  const condition=page==='story'?' AND id=?':page==='index'?'':' AND kind=?'
  let query=e.DB.prepare('SELECT '+fields+' FROM posts WHERE published=1'+condition+' ORDER BY day DESC,updated DESC')
@@ -223,5 +272,5 @@ export async function publicPage(req,e){
  const template=page==='story'?(results[0].kind==='work'?'project':'design-mediterranean-courtyard'):page
  const asset=await e.ASSETS.fetch(new URL('/'+template+'.html',url).href)
  if(!asset.ok)return asset
- return new Response(render(await asset.text(),page,results),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-cache'}})
+ return new Response(applyIntro(render(await asset.text(),page,results),intro),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-cache'}})
 }

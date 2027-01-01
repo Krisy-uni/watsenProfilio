@@ -114,10 +114,10 @@ test('configured verification rejects missing token before saving',async()=>{
  assert.equal(r.status,403)
 })
 import {scheduled} from './safety.js'
-test('daily private backup contains posts and reviews only',async()=>{
+test('daily private backup contains posts, reviews and page intros',async()=>{
  let backup
  await scheduled({}, {DB:{prepare:e.DB.prepare,async batch(s){return s.map(st=>st.all())}},PHOTOS:{list:async()=>({objects:[]}),put:async(k,b)=>{assert.match(k,/^backups\/[0-6]\.json$/);backup=JSON.parse(new TextDecoder().decode(b))}}})
- assert.deepEqual(Object.keys(backup),['created','posts','reviews'])
+ assert.deepEqual(Object.keys(backup),['created','posts','reviews','intros'])
  assert.ok(backup.posts.length)
 })
 test('Workers AI uses separate voices, sends only source and rejects truncation',async()=>{
@@ -280,4 +280,34 @@ test('trash contains only deletions, versions are scoped and recovery is one tim
  assert.equal((await api(request('/admin/restore',{v}),e)).status,404)
  assert.equal((await versions()).length,1)
  assert.equal(db.prepare('SELECT published FROM posts WHERE id=?').get(id).published,0)
+})
+
+import {pages,defaults} from './intro.js'
+test('page intros preview safely and publish independently with revision control',async()=>{
+ const intros=Object.fromEntries(Object.keys(pages).map(k=>[k,readFileSync((k.startsWith('recommend')?'':'../')+k+'.html','utf8')]))
+ const env={...e,templates:{intros},actor:'editor',PHOTOS:{head:async()=>true,get:async()=>({body:'webp'})}}
+ const send=async b=>api(request('/admin/intro',b),env)
+ const photo=crypto.randomUUID()
+ for(const key in pages){
+  const original=defaults(intros[key])
+  const data={...original,body:'Test <script> & $1',title:'Title '+key}
+  const payload={page:key,revision:0,mode:'preview',data}
+  const image=['index','concepts','work'].includes(key)
+  if(image)data.photo=photo
+  else assert.equal((await send({...payload,data:{...data,photo}})).status,400)
+  const {html}=await (await send(payload)).json()
+  assert.ok(html.includes('Test &lt;script&gt; &amp; $1'))
+  assert.equal(html.includes('/admin/image/'+photo),image)
+  assert.ok(!html.includes('<script>'))
+  assert.equal(db.prepare('SELECT count(*) AS n FROM page_intro WHERE page=?').get(key).n,0)
+  payload.mode='publish'
+  assert.equal((await send(payload)).status,200)
+  assert.equal((await send(payload)).status,409)
+  const live=await (await publicPage(request('/'+key+'.html'),{...env,ASSETS:{fetch:()=>new Response(intros[key])}})).text()
+  assert.ok(live.includes(data.title)&&live.includes('Test &lt;script&gt;'))
+  assert.equal(live.includes('/image/'+photo),image)
+  assert.equal((await send({...payload,revision:1,data:original})).status,200)
+ }
+ assert.equal((await api(request('/image/'+photo),env)).status,404)
+ assert.equal(db.prepare("SELECT count(*) AS n FROM events WHERE target LIKE '%页面介绍%' AND actor='editor'").get().n,14)
 })

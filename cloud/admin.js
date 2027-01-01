@@ -20,7 +20,7 @@ h2 + nav button[aria-current=page]{color:white;background:#07382d;box-shadow:0 3
 details{margin:12px 0}summary{cursor:pointer}details article{padding:12px;background:#fffaf4}
 </style>
 <header><img src="https://www.watsenspace.workers.dev/assets/watsen-space.png" alt="Watsen Space"><nav><a href="https://www.watsenspace.workers.dev/">查看网站</a><button type="button" id="logout">退出登录</button></nav></header>
-<h2>我的内容</h2><nav><button id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
+<h2>我的内容</h2><nav><button id="new">＋ 新建</button><button id="list">我的内容</button><button id="intro">页面介绍</button><button id="reviews">评价审核</button></nav>
 <output role="status"></output><section></section>
 <form hidden onsubmit="return false">
 <label>栏目<select name="kind"><option value="journal">Journal · 笔记</option><option value="work">Work · 项目</option><option value="concepts">Designs · 设计</option></select></label>
@@ -93,7 +93,7 @@ function aiAction(b,run){
    statusLine.textContent=msg
   }finally{
    clearTimeout(slow)
-   busy=false
+  busy=false
    for(const other of aiButtons)if(other!==b&&$('#'+other.id+'Hint').textContent.startsWith('请等待'))resetAI(other)
   }
  }
@@ -101,10 +101,12 @@ function aiAction(b,run){
 function action(fn){return async event=>{
  event?.preventDefault()
  if(busy)return
+ const box=panel.querySelector('fieldset');if(box)box.disabled=true
  busy=true;statusLine.textContent='处理中…'
  try{await fn();if(statusLine.textContent==='处理中…')statusLine.textContent=''}
  catch(err){statusLine.textContent=err.message}
  finally{
+  if(box)box.disabled=false
   busy=false
   for(const b of aiButtons)if($('#'+b.id+'Hint').textContent.startsWith('请等待'))resetAI(b)
  }
@@ -223,9 +225,12 @@ $('#preview').onclick=action(async()=>{
  for(const k of ['title','location','day','kind','body'])row[k]=fields[k].value
  if(!row.title.trim()&&!row.body.trim()&&!photos.length)throw Error('请先填写标题、英文正文或上传照片')
  const {html}=await call('preview',row)
+ showPreview(html,row)
+})
+function showPreview(html,row){
  frame.onload=()=>{
   const d=frame.contentDocument,find=q=>d.querySelector(q)
-  if(!find('.watsen-paper'))return
+  if(!find('.watsen-paper,.endorsement-paper'))return
   const nav=find('.watsen-nav')
   if(nav){
    const menu=d.createElement('button')
@@ -253,7 +258,83 @@ $('#preview').onclick=action(async()=>{
  }
  preview.showModal()
  frame.srcdoc=html
-})
+}
+const introNames={index:'Home',work:'Work',concepts:'Designs',journal:'Journal',recommendations:'Endorsements',contact:'Contact',recommend:'评价提交页'}
+async function openIntro(page){
+ const response=await call('intro?page='+page)
+ let {data,revision,original,src}=response
+ let baseline=JSON.stringify(data)
+ showPage('intro','页面介绍')
+ form.hidden=true;panel.replaceChildren()
+ const box=document.createElement('fieldset')
+ box.style.cssText='border:0;margin:12px 0;padding:0;min-width:0'
+ panel.append(box)
+ function add(tag,text=''){
+  const el=document.createElement(tag);el.textContent=text;box.append(el);return el
+ }
+ const select=add('label','选择页面').appendChild(document.createElement('select'))
+ for(const [key,name] of Object.entries(introNames))select.add(new Option(name,key))
+ select.value=page
+ select.onchange=action(async()=>{
+  const next=select.value;select.value=page
+  if(baseline===JSON.stringify(data)||confirm('切换页面会放弃未发布的修改，继续？'))await openIntro(next)
+ })
+ const controls={}
+ function field(key,label,limit,rows){
+  const input=add('label',label).appendChild(document.createElement(rows?'textarea':'input'))
+  if(rows)input.rows=rows
+  input.maxLength=limit;input.value=data[key]
+  input.oninput=()=>data[key]=input.value
+  controls[key]=input
+ }
+ field('label','顶部小字',120)
+ field('title','主标题',160)
+ field('body','英文介绍',4000,6)
+ if(original.note)field('note','补充说明',1000,3)
+ button(box,'将中文介绍翻译成澳洲英语',async()=>{
+  if(!data.body.trim()||!confirm('将介绍发送给 Workers AI 翻译？请先移除隐私信息。'))return
+  const result=await call('translate',{zh:data.body,kind:page})
+  controls.body.value=data.body=result.body
+ })
+ let refresh=()=>{}
+ if(src){
+  const img=add('img')
+  img.style.cssText='display:block;max-width:100%;max-height:220px;margin:16px 0;object-fit:contain'
+  refresh=()=>{img.src=data.photo?'/admin/image/'+data.photo:src;img.alt=data.alt}
+  refresh()
+  const upload=add('label','更换照片 · 原图最多 20 MB').appendChild(document.createElement('input'))
+  upload.type='file';upload.accept='image/*,.heic,.heif'
+  upload.onchange=action(async()=>{
+   const file=upload.files[0];upload.value=''
+   if(!file)return
+   if(file.size>20000000)throw Error('单张照片需在 20 MB 以内')
+   const result=await call('upload',file,true)
+   data.photo=result.id;data.alt=controls.alt.value='';refresh();refreshUsage()
+   statusLine.textContent='新照片已上传，发布后才会替换网站照片'
+  })
+  button(box,'用回初始照片',()=>{data.photo='';controls.alt.value=data.alt=original.alt;refresh()})
+  field('alt','图片说明（供屏幕阅读器使用）',250)
+ }
+ const bar=add('nav')
+ button(bar,'预览介绍',async()=>{
+  const {html}=await call('intro',{page,data,revision,mode:'preview'})
+  showPreview(html,{kind:'intro'})
+ })
+ button(bar,'撤销本次修改',()=>{
+  data=JSON.parse(baseline)
+  for(const k in controls)controls[k].value=data[k]
+  refresh()
+ })
+ button(bar,'发布修改',async()=>{
+  if(!confirm('确认更新 '+introNames[page]+' 的页面介绍？'))return
+  const result=await call('intro',{page,data,revision,mode:'publish'})
+  revision=result.revision;baseline=JSON.stringify(data)
+  statusLine.textContent=result.unchanged?'内容没有变化':'已更新 '+introNames[page]+' 的页面介绍'
+ }).className='primary'
+ add('small','仅发布后生效。离开前请确认已发布需要保留的修改。')
+}
+$('#intro').onclick=action(()=>openIntro('index'))
+
 async function save(published){
  if(live&&!published&&!confirm('这篇内容将从网站下架，继续吗？'))return
  const row=Object.fromEntries(new FormData(form))

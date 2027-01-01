@@ -2,6 +2,7 @@ let initialized
 export async function init(db){
  if(initialized===db)return
  await db.batch([
+  "CREATE TABLE IF NOT EXISTS page_intro(page TEXT PRIMARY KEY,data TEXT NOT NULL,revision INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS history (v INTEGER PRIMARY KEY, action TEXT, snapshot TEXT, stamp TEXT DEFAULT CURRENT_TIMESTAMP)",
   "CREATE TABLE IF NOT EXISTS events (actor TEXT, action TEXT, target TEXT, stamp TEXT DEFAULT CURRENT_TIMESTAMP)",
   "CREATE TABLE IF NOT EXISTS reservations(id TEXT PRIMARY KEY, bytes INTEGER, stamp TEXT DEFAULT CURRENT_TIMESTAMP)"
@@ -24,8 +25,8 @@ export async function inventory(bucket){
 export async function scheduled(event,env){
  const db=env.DB
  await init(db)
- const results=await db.batch(['posts','reviews'].map(name=>db.prepare('SELECT * FROM '+name)))
- const bytes=new TextEncoder().encode(JSON.stringify({created:new Date().toISOString(),posts:results[0].results,reviews:results[1].results}))
+ const results=await db.batch(['posts','reviews','page_intro'].map(name=>db.prepare('SELECT * FROM '+name)))
+ const bytes=new TextEncoder().encode(JSON.stringify({created:new Date().toISOString(),posts:results[0].results,reviews:results[1].results,intros:results[2].results}))
  if((await inventory(env.PHOTOS)).total+bytes.length>9000000000)throw Error('Backup storage limit')
  await env.PHOTOS.put('backups/'+new Date().getUTCDay()+'.json',bytes)
  await db.batch(['history','events','reservations'].map((name,i)=>db.prepare("DELETE FROM "+name+" WHERE stamp < datetime('now',?)").bind(['-30 days','-90 days','-1 hour'][i])))
