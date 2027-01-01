@@ -138,6 +138,10 @@ export async function api(req,e){
   if(mode==='preview'){
    const html=applyIntro(template,saved,true).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
     .replace(/(href|src)="(styles|assets)\//g,'$1="https://www.watsenspace.workers.dev/$2/')
+   if(page==='recommendations'){
+    const {results}=await sql("SELECT id,name,relationship,message,consent_at FROM reviews WHERE state='approved' ORDER BY id DESC").all()
+    return json({html:reviewPage(html,results)})
+   }
    return json({html})
   }
   if(mode!=='publish')return bad()

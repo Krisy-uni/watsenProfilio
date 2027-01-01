@@ -325,5 +325,12 @@ test('endorsements arrive in HTML with one query and only approved escaped conte
   assert.match(body,/&lt;script&gt;bad&lt;\/script&gt;/)
   assert.doesNotMatch(body,/pending-secret|endorsements\.js|Loading endorsements/)
   assert.match(body,/Leave an endorsement/)
+  const data={...defaults(html),title:'Unpublished preview title'}
+  const preview=await api(request('/admin/intro',{page:'recommendations',revision:0,mode:'preview',data}),{...e,templates:{intros:{recommendations:html}}})
+  const result=await preview.json()
+  assert.match(result.html,/Unpublished preview title/)
+  assert.match(result.html,/A&amp;B/)
+  assert.doesNotMatch(result.html,/Endorsements preview|pending-secret|<script>/)
+  assert.equal(result.html.split('<div class="endorsement-list">')[1].split('</section>')[0],body.split('<div class="endorsement-list">')[1].split('</section>')[0])
  }finally{db.exec('DELETE FROM reviews WHERE id IN (901,902)')}
 })
