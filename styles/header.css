@@ -89,3 +89,15 @@ footer.footer.watsen-art-footer .garden-panel>img{
    filter:none;mix-blend-mode:normal;
  }
 }
+
+/* Keep short stories top-aligned, with spare space above the footer. */
+.watsen-paper:has(> main.project-story){
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+}
+.watsen-paper > main.project-story{
+  margin-block:0;
+  flex:1 0 auto;
+}
