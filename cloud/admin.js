@@ -16,9 +16,11 @@ button[aria-busy=true]::before{content:'⟳';display:inline-block;margin-right:6
 button[data-done]{background:#e2efe6;color:#07382d;border-color:#68947d}
 .ai-feedback:not(:empty){display:inline-block;font-size:14px;margin:3px 6px 6px 0;color:#92401e}
 footer{margin-top:28px;border-top:1px solid #d9dbcd;padding:14px 0;text-align:center}
+h2 + nav button[aria-current=page]{color:white;background:#07382d;box-shadow:0 3px 8px #07382d25}
+details{margin:12px 0}summary{cursor:pointer}details article{padding:12px;background:#fffaf4}
 </style>
 <header><img src="https://www.watsenspace.workers.dev/assets/watsen-space.png" alt="Watsen Space"><nav><a href="https://www.watsenspace.workers.dev/">查看网站</a><button type="button" id="logout">退出登录</button></nav></header>
-<h2>内容管理</h2><nav><button class="primary" id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
+<h2>我的内容</h2><nav><button id="new">＋ 新建</button><button id="list">我的内容</button><button id="reviews">评价审核</button></nav>
 <output role="status"></output><section></section>
 <form hidden onsubmit="return false">
 <label>栏目<select name="kind"><option value="journal">Journal · 笔记</option><option value="work">Work · 项目</option><option value="concepts">Designs · 设计</option></select></label>
@@ -117,7 +119,22 @@ function thumbs(){
  $('#photos').replaceChildren()
  photos.forEach((k,i)=>button($('#photos'),'',()=>{if(confirm('从文章移除这张照片？')){photos.splice(i,1);thumbs()}}).append(photo(k)))
 }
+function showPage(key,title){
+ $('h2').textContent=title
+ for(const b of document.querySelectorAll('h2 + nav button')){
+  if(b.id===key)b.setAttribute('aria-current','page')
+  else b.removeAttribute('aria-current')
+ }
+}
+function restoreButton(item,row,label){
+ button(item,label,async()=>{
+  await call('restore',{v:row.v})
+  await list()
+  statusLine.textContent=row.action==='delete'?'已从回收站恢复到我的内容，尚未发布':'已另存为新草稿，原文未变'
+ })
+}
 function edit(row={}){
+ showPage(row.id?'list':'new',row.id?'编辑内容':'新建内容')
  aiButtons.forEach(resetAI)
  panel.replaceChildren();form.reset();form.hidden=false
  id=row.id||'';live=!!row.published;photos=JSON.parse(row.photos||'[]');thumbs()
@@ -128,6 +145,7 @@ function edit(row={}){
 }
 async function list(review=false){
  const data=await call('list')
+ showPage(review?'reviews':'list',review?'评价审核':'我的内容')
  form.hidden=true;panel.replaceChildren()
  for(const row of review?data.reviews:data.posts){
   const item=document.createElement('article');panel.append(item)
@@ -139,6 +157,19 @@ async function list(review=false){
   }else{
    item.textContent=(row.published?'已发布':'草稿')+' · '+row.day+' · '+row.kind+'\\n'+(row.title||row.zh.slice(0,30))+'\\n'
    button(item,'编辑',()=>edit(row))
+   button(item,'历史版本',async()=>{
+    const existing=item.querySelector('details')
+    if(existing){existing.open=!existing.open;return}
+    const versions=await call('history?post='+row.id)
+    const box=document.createElement('details'),summary=document.createElement('summary')
+    summary.textContent=versions.length?'最近 30 天的修改前备份 · 另存草稿不会替换当前文章':'最近 30 天没有旧版本'
+    box.append(summary);item.append(box);box.open=true
+    for(const v of versions){
+     const entry=document.createElement('article')
+     entry.textContent=new Date(v.stamp.replace(' ','T')+'Z').toLocaleString('zh-CN',{timeZone:'Australia/Brisbane'})+' · '+(v.title||'未命名')+' '+(v.summary||'')+' '
+     restoreButton(entry,v,'另存为草稿');box.append(entry)
+    }
+   })
    button(item,'删除',async()=>{if(confirm('移入回收站并下架？30 天内可恢复为草稿。')){await call('delete',{id:row.id});await list()}})
   }
  }
@@ -227,16 +258,17 @@ async function save(published){
  if(live&&!published&&!confirm('这篇内容将从网站下架，继续吗？'))return
  const row=Object.fromEntries(new FormData(form))
  const result=await call('save',{...row,id,photos,featured:fields.featured.checked,published})
- id=result.id;live=published;statusLine.textContent=published?'已发布':'草稿已保存'
+ id=result.id;live=published;showPage('list','编辑内容');statusLine.textContent=published?'已发布':'草稿已保存'
  if(published)await list()
 }
 $('#draft').onclick=action(()=>save(false));$('#publish').onclick=action(()=>save(true))
 $('#new').onclick=action(()=>edit());$('#reviews').onclick=action(()=>list(true));$('#list').onclick=action(()=>list())
-for(const [path,label] of [['history','回收站与版本'],['events','发布记录']]){
- button($('h2 + nav'),label,async()=>{
+for(const [path,label] of [['history','回收站'],['events','发布记录']]){
+ const tab=button($('h2 + nav'),label,async()=>{
   const data=await call(path)
+  showPage(path,label)
   form.hidden=true;panel.replaceChildren()
-  panel.textContent=path==='history'?'近 30 天 · 最近 500 条 · 恢复时新建草稿，保留现有文章。':(data.length?'最近 100 条发布记录 · 布里斯班时间':'暂无发布记录')
+  panel.textContent=path==='history'?(data.length?'已删除的内容保留 30 天，恢复后放回「我的内容」作为草稿。':'回收站为空'):(data.length?'最近 100 条发布记录 · 布里斯班时间':'暂无发布记录')
   for(const row of data){
    const item=document.createElement('article');panel.append(item)
    item.textContent=new Date(row.stamp.replace(' ','T')+'Z').toLocaleString('zh-CN',{timeZone:'Australia/Brisbane'})+' · '
@@ -257,11 +289,12 @@ for(const [path,label] of [['history','回收站与版本'],['events','发布记
     item.append(by)
    }
    else{
-    item.append((row.action==='delete'?'回收站':'旧版本')+' · '+(row.title||'未命名')+' ')
-    button(item,'恢复为草稿',async()=>{await call('restore',{v:row.v});await list();statusLine.textContent='已恢复为新草稿'})
+    item.append((row.title||'未命名')+' ')
+    restoreButton(item,row,'恢复为草稿')
    }
   }
  })
+ tab.id=path
 }
 let usageRequest=0
 async function refreshUsage(){

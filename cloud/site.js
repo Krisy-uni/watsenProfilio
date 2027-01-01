@@ -35,10 +35,17 @@ export async function api(req,e){
   FROM difference d WHERE coalesce(published,0)=0 OR changes!=''`,
   id,b.kind,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,actor)
  const quota=async(action,limit,id)=>{const r=await sql("INSERT INTO events(actor,action,target) SELECT ?,?,? WHERE (SELECT count(*) FROM events WHERE action=? AND stamp>=datetime('now','+10 hours','start of day','-10 hours'))<?",actor,action,id,action,limit).run();return (r.meta||r).changes===1}
- const archive=(action,id)=>sql("INSERT INTO history(action,snapshot) SELECT ?,json_object('id',id,'title',title,'kind',kind,'zh',zh,'body',body,'location',location,'day',day,'photos',photos,'featured',featured) FROM posts WHERE id=?",action,id)
+ const archive=(action,id,row)=>sql("INSERT INTO history(action,snapshot) SELECT ?,json_object('id',id,'title',title,'kind',kind,'zh',zh,'body',body,'location',location,'day',day,'photos',photos,'featured',featured) FROM posts WHERE id=?"+(row?" AND (kind,title,zh,body,location,day,photos,featured) IS NOT (?,?,?,?,?,?,?,?)":""),action,id,...(row?[row.kind,row.title,row.zh,row.body,row.location,row.day,JSON.stringify(row.photos),+!!row.featured]:[]))
  const recent="stamp>=datetime('now','-30 days')"
  if(m==='GET'){
-  if(p==='/admin/history')return json((await sql("SELECT v,action,stamp,json_extract(snapshot,'$.title') AS title FROM history WHERE "+recent+" ORDER BY v DESC LIMIT 500").all()).results)
+  if(p==='/admin/history'){
+   const post=new URL(req.url).searchParams.get('post')
+   if(post!==null&&!uuid(post))return bad()
+   const where=post?"action='edit' AND json_extract(snapshot,'$.id')=?":"action='delete'"
+   return json((await sql(`SELECT v,action,stamp,json_extract(snapshot,'$.title') AS title,
+     substr(json_extract(snapshot,'$.body'),1,90) AS summary FROM history
+     WHERE ${where} AND ${recent} ORDER BY v DESC LIMIT 500`,...(post?[post]:[])).all()).results)
+  }
   if(p==='/admin/events')return json((await sql(`SELECT e.stamp,e.action,e.actor,
    CASE WHEN json_valid(e.target) THEN json_extract(e.target,'$.changes') END AS changes,
    CASE WHEN json_valid(e.target) THEN json_extract(e.target,'$.title') ELSE p.title END AS title,
@@ -175,8 +182,19 @@ export async function api(req,e){
   return json({})
  }
  if(p==='/admin/restore'&&Number.isInteger(b.v)){
-  const row=await sql('SELECT snapshot FROM history WHERE v=? AND '+recent,b.v).first()
+  const row=await sql("SELECT action,snapshot FROM history WHERE action IN ('delete','edit') AND v=? AND "+recent,b.v).first()
   if(!row)return json({},404)
+  if(row.action==='delete'){
+   const old=JSON.parse(row.snapshot)
+   const [result]=await e.DB.batch([
+    sql(`INSERT INTO posts(id,kind,zh,title,body,location,day,photos,featured,published)
+     SELECT ?,?,?,?,?,?,?,?,0,0 FROM history WHERE v=? AND action='delete' AND ${recent}
+     AND NOT EXISTS(SELECT 1 FROM posts WHERE id=?)`,old.id,old.kind,old.zh,old.title,old.body,old.location,old.day,old.photos,b.v,old.id),
+    sql("UPDATE history SET action='restored' WHERE v=? AND action='delete' AND changes()=1",b.v)
+   ])
+   if(!(result.meta||result).changes)return json({error:'内容已恢复或已存在，请查看我的内容'},409)
+   return json({id:old.id})
+  }
   b={...JSON.parse(row.snapshot),id:crypto.randomUUID(),published:false,featured:false}
   b.photos=JSON.parse(b.photos)
  }else if(p!=='/admin/save')return json({},404)
@@ -186,7 +204,7 @@ export async function api(req,e){
   if(!uuid(id)||!kinds.includes(b.kind)||!Array.isArray(b.photos)||!b.photos.every(uuid)||
     !/^\d{4}-\d\d-\d\d$/.test(b.day)||!['title','body','zh','location'].every(k=>typeof b[k]==='string'&&b[k].length<=30000))return bad()
   if(b.published&&(!valid(b.title,200)||!valid(b.body,30000)))return json({error:'发布前需要英文标题、英文正文'},400)
-  await e.DB.batch([archive('edit',id),b.published?publication(id,b):withdraw('withdraw',id),sql('INSERT OR REPLACE INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,?,?,?,?,?,?,?,?)',id,b.kind,b.zh,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,+!!b.published)])
+  await e.DB.batch([archive('edit',id,b),b.published?publication(id,b):withdraw('withdraw',id),sql('INSERT OR REPLACE INTO posts(id,kind,zh,title,body,location,day,photos,featured,published) VALUES(?,?,?,?,?,?,?,?,?,?)',id,b.kind,b.zh,b.title,b.body,b.location,b.day,JSON.stringify(b.photos),+!!b.featured,+!!b.published)])
   return json({id})
  }
  return json({},404)
